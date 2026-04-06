@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Warm / earthy palette */
+  --color-cream:      #FAF6F1;
+  --color-bark:       #3D2B1F;
+  --color-terracotta: #C1603A;
+  --color-sand:       #E8D8C4;
+  --color-sage:       #8A9E7E;
+  --color-warm-gray:  #8C8278;
+
+  /* Override page background / foreground */
+  --color-background: #FAF6F1;
+  --color-foreground: #3D2B1F;
+
+  /* Typography */
+  --font-sans:    var(--font-inter);
+  --font-display: var(--font-cormorant);
+}
+
+:root {
+  --background: #FAF6F1;
+  --foreground: #3D2B1F;
+}
+
+/* Texture lives on the body background — only visible through cream areas.
+   Elements with their own bg (header, placeholders, cards) naturally block it. */
+body {
+  background-color: var(--background);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.4 0.5' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 300px 300px;
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
