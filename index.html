@@ -1,1 +1,2111 @@
-hello world!
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Surro: Still Life Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDEDE8;
+    --paper-2:#E3E3DC;
+    --panel:#F7F7F3;
+    --ink:#22252A;
+    --muted:#6E7580;
+    --rule:#D2D2C9;
+    --accent:#2C3E5C;
+    --shadow:0 1px 2px rgba(34,37,42,.06), 0 8px 24px rgba(34,37,42,.05);
+    --gap:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:14px;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  .label{
+    font-size:10px;
+    font-weight:600;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  button{font-family:inherit;color:inherit;cursor:pointer}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* ---------- shell ---------- */
+  .app{
+    display:grid;
+    grid-template-columns:212px minmax(0,1fr) 236px;
+    grid-template-rows:auto minmax(0,1fr);
+    height:100%;
+    gap:var(--gap);
+    padding:var(--gap);
+  }
+  header{
+    grid-column:1/-1;
+    display:flex;align-items:baseline;gap:18px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--rule);
+  }
+  .wordmark{
+    font-family:"Spectral",Georgia,serif;
+    font-size:19px;font-weight:500;
+    letter-spacing:-.01em;
+    white-space:nowrap;
+  }
+  .wordmark em{font-style:italic;font-weight:400}
+  #title{
+    flex:1;min-width:80px;
+    font-family:"Spectral",Georgia,serif;
+    font-style:italic;font-size:16px;
+    background:transparent;border:0;
+    border-bottom:1px solid transparent;
+    color:var(--ink);padding:2px 0;
+  }
+  #title:hover{border-bottom-color:var(--rule)}
+  #title:focus{outline:none;border-bottom-color:var(--accent)}
+  #title::placeholder{color:#A9AEB4;font-style:italic}
+  .print-btn{
+    background:var(--ink);color:var(--paper);
+    border:0;border-radius:2px;
+    padding:9px 18px;
+    font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  }
+  .print-btn:hover{background:var(--accent)}
+
+  /* ---------- panels ---------- */
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--rule);
+    border-radius:3px;
+    display:flex;flex-direction:column;
+    min-height:0;
+    box-shadow:var(--shadow);
+  }
+  .panel > h2{
+    margin:0;padding:11px 13px 9px;
+    border-bottom:1px solid var(--rule);
+    font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .panel-body{overflow-y:auto;padding:6px;min-height:0}
+
+  /* ---------- library ---------- */
+  .libsearch{
+    display:block;width:100%;box-sizing:border-box;
+    margin:0;padding:6px 13px;
+    font-family:"Spectral",Georgia,serif;font-style:italic;font-size:12px;
+    color:var(--ink);background:#fff;
+    border:0;border-bottom:1px solid var(--rule);
+    outline:none;
+  }
+  .libsearch::placeholder{color:#C5C9CE}
+  .libsearch:focus{border-bottom-color:var(--accent)}
+  .shelf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px}
+  .item{
+    background:transparent;border:1px solid transparent;border-radius:2px;
+    padding:6px 4px 7px;text-align:center;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    min-width:0;overflow:hidden;
+  }
+  .item .nm{max-width:100%;overflow-wrap:break-word}
+  .item .ds{overflow-wrap:break-word}
+  .item:hover{background:#fff;border-color:var(--rule)}
+  .item canvas{display:block;width:58px;height:58px}
+  .itemplace{background:transparent;border:0;padding:0;cursor:pointer;display:block}
+  .item .nm{cursor:text}
+  .item .by{font-family:"Spectral",Georgia,serif;font-style:italic;font-size:10.5px;line-height:1.2;cursor:text;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item .ds{font-size:9px;color:var(--muted);line-height:1.3;cursor:text;max-width:100%}
+  .item .by.empty,.item .ds.empty,.item .acc.empty{color:#C5C9CE;font-weight:400;letter-spacing:.04em}
+  .metain{width:94%;font-family:"Archivo",system-ui,sans-serif;font-size:10px;border:1px solid var(--rule);border-radius:2px;padding:2px 4px;background:#fff;color:var(--ink)}
+  .item .nm{font-family:"Spectral",Georgia,serif;font-size:12.5px;line-height:1.1}
+  .item .acc{font-size:8.5px;letter-spacing:.13em;color:#9AA0A8;font-weight:600;cursor:text;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* ---------- saved arrangements ---------- */
+  .col{display:flex;flex-direction:column;gap:var(--gap);min-height:0}
+  .mini{
+    background:transparent;border:1px solid var(--rule);border-radius:2px;
+    padding:4px 8px;font-size:9px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);
+  }
+  .mini:hover{border-color:var(--accent);color:var(--accent)}
+  .bgrow{display:flex;gap:5px}
+  .bgrow .mini{flex:1}
+  .bgopt.on{border-color:var(--accent);color:var(--accent)}
+  .platefoot{display:flex;gap:5px;padding:7px;border-top:1px solid var(--rule)}
+  .platefoot .mini{flex:1}
+  .plate{display:flex;align-items:stretch;gap:2px;border-bottom:1px solid #E6E6DF}
+  .plate:last-child{border-bottom:0}
+  .plateopen{
+    flex:1;min-width:0;background:transparent;border:0;text-align:left;
+    padding:7px 6px;display:flex;flex-direction:column;gap:1px;border-radius:2px;
+  }
+  .plateopen:hover{background:#fff}
+  .pn{font-size:8.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:#9AA0A8}
+  .pt{font-family:"Spectral",Georgia,serif;font-size:13px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pd{font-size:9.5px;color:var(--muted)}
+  .platex{background:transparent;border:0;color:#B0B5BC;font-size:15px;line-height:1;padding:0 7px;border-radius:2px}
+  .platex:hover{color:#8C3A2E;background:#FBF3F1}
+  .empty{margin:0;padding:10px 8px;font-size:11px;line-height:1.5;color:var(--muted)}
+
+  /* ---------- viewport ---------- */
+  .stage{
+    position:relative;border-radius:3px;overflow:hidden;
+    border:1px solid var(--rule);
+    background:radial-gradient(120% 95% at 50% 8%, #F2F2ED 0%, #E4E5DE 55%, #D4D6CE 100%);
+    box-shadow:var(--shadow);
+    min-height:0;
+  }
+  .stage canvas{display:block;width:100%;height:100%;touch-action:none}
+  .hint{
+    position:absolute;left:14px;bottom:12px;
+    font-size:11px;color:var(--muted);
+    pointer-events:none;
+    max-width:62%;
+  }
+  .stage.bw{filter:grayscale(1)}
+  .printframe{
+    position:absolute;pointer-events:none;
+    border:1px dashed rgba(135,135,135,.85);
+    box-shadow:0 0 0 9999px rgba(34,37,42,.10);
+  }
+  .printframe::after{
+    content:"print area";position:absolute;right:5px;top:3px;
+    font-size:8px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+    color:rgba(135,135,135,.9);
+  }
+  .navhelp{
+    position:absolute;right:14px;bottom:12px;
+    font-size:10px;line-height:1.6;color:var(--muted);
+    text-align:right;pointer-events:none;
+  }
+  .navhelp b{display:block;font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:#9AA0A8;margin-bottom:1px}
+  @media (max-width:900px){ .navhelp{display:none} }
+  .selbar{
+    position:absolute;left:50%;transform:translateX(-50%);bottom:14px;
+    display:none;align-items:center;gap:14px;
+    background:rgba(255,255,255,.94);
+    border:1px solid var(--rule);border-radius:3px;
+    padding:8px 12px;
+    backdrop-filter:blur(6px);
+    box-shadow:var(--shadow);
+  }
+  .selbar.on{display:flex}
+  .selbar .nm{font-family:"Spectral",Georgia,serif;font-size:13px;padding-right:2px}
+  .selbar .grp{display:flex;flex-direction:column;gap:3px}
+  .selbar input[type=range]{width:88px}
+  .rm{
+    background:transparent;border:1px solid var(--rule);border-radius:2px;
+    padding:5px 9px;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+  }
+  .rm:hover{color:#8C3A2E;border-color:#D8BDB6;background:#FBF3F1}
+
+  /* ---------- light ---------- */
+  .lightbody{padding:13px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+  .pad{
+    position:relative;width:100%;aspect-ratio:1/1;
+    border:1px solid var(--rule);border-radius:2px;
+    background:
+      radial-gradient(circle at 50% 50%, #fff 0%, #fff 34%, transparent 34.5%),
+      var(--panel);
+    cursor:crosshair;touch-action:none;
+  }
+  .pad::after{
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(to right, transparent calc(50% - .5px), var(--rule) calc(50% - .5px), var(--rule) calc(50% + .5px), transparent calc(50% + .5px)),
+      linear-gradient(to bottom, transparent calc(50% - .5px), var(--rule) calc(50% - .5px), var(--rule) calc(50% + .5px), transparent calc(50% + .5px));
+    pointer-events:none;
+  }
+  .pad .tbl{
+    position:absolute;left:33%;top:33%;width:34%;height:34%;
+    border:1px dashed #C3C4BB;border-radius:50%;pointer-events:none;
+  }
+  .puck{
+    position:absolute;width:15px;height:15px;border-radius:50%;
+    transform:translate(-50%,-50%);
+    background:#E9C27A;border:1.5px solid rgba(34,37,42,.35);
+    box-shadow:0 0 0 5px rgba(233,194,122,.22);
+    pointer-events:none;
+  }
+  .row{display:flex;flex-direction:column;gap:5px}
+  .row .top{display:flex;justify-content:space-between;align-items:baseline}
+  .row .val{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:2px;
+    background:var(--rule);border-radius:2px;outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:13px;height:13px;border-radius:50%;
+    background:var(--panel);border:1.5px solid var(--ink);cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:12px;height:12px;border-radius:50%;
+    background:var(--panel);border:1.5px solid var(--ink);cursor:pointer;
+  }
+  .note{font-size:10.5px;line-height:1.45;color:var(--muted);border-top:1px solid var(--rule);padding-top:10px}
+
+  @media (max-width:900px){
+    body{overflow:auto}
+    .app{grid-template-columns:1fr;grid-template-rows:auto auto 56vh auto;height:auto;min-height:100%}
+    header{flex-wrap:wrap;gap:10px}
+    .shelf{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+    .panel-body{max-height:200px}
+  }
+
+  /* ---------- phone notice ---------- */
+  #phoneNotice{
+    position:fixed;inset:0;z-index:60;display:none;
+    background:var(--paper);
+    flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:28px 24px;gap:14px;
+  }
+  #phoneNotice .brand{font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  #phoneNotice h1{font-family:"Spectral",Georgia,serif;font-weight:500;font-size:26px;line-height:1.25;margin:0;color:var(--ink);max-width:340px}
+  #phoneNotice p{font-family:"Spectral",Georgia,serif;font-style:italic;font-size:14.5px;line-height:1.5;color:var(--muted);margin:0;max-width:320px}
+  #phoneNotice .btns{display:flex;flex-direction:column;gap:10px;margin-top:10px;width:100%;max-width:280px}
+  #phoneNotice button{
+    font:600 11px/1 Archivo,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;
+    padding:14px 18px;border-radius:3px;cursor:pointer;
+  }
+  #phoneNotice .copyLink{background:var(--accent);color:#fff;border:0}
+  #phoneNotice .anyway{background:transparent;color:var(--muted);border:1px solid var(--rule)}
+</style>
+</head>
+<body>
+<div id="phoneNotice" role="dialog" aria-label="Best on a larger screen">
+  <span class="brand">Surro &mdash; Still Life Studio</span>
+  <h1>This studio works best on a computer or tablet.</h1>
+  <p>Arranging and lighting objects needs a bigger table. Copy the link and open it on a larger screen when you can.</p>
+  <div class="btns">
+    <button class="copyLink" id="phoneCopy">Copy link</button>
+    <button class="anyway" id="phoneAnyway">Continue on phone</button>
+  </div>
+</div>
+<div class="app">
+  <header>
+    <div class="wordmark">Surro<em>: Still Life Studio</em></div>
+    <input id="title" placeholder="Untitled arrangement" aria-label="Title of this arrangement" />
+    <button class="mini" id="undoBtn" title="Undo (Ctrl+Z)">Undo</button>
+    <button class="print-btn" id="print">Print</button>
+  </header>
+
+  <div class="col">
+    <section class="panel" aria-label="Scan library" style="flex:1 1 0;min-height:0">
+      <h2>Collection <span style="display:flex;gap:7px;align-items:center"><button class="mini" id="exportMeta">Export credits</button><span id="count" style="letter-spacing:.06em">10</span></span></h2>
+      <input type="search" class="libsearch" id="libSearch" placeholder="Search title, name, year / period" aria-label="Search the collection by title, contributor name, or year and class period">
+      <div class="panel-body"><div class="shelf" id="shelf"></div></div>
+    </section>
+    <section class="panel" aria-label="Saved arrangements" style="flex:0 0 auto;max-height:46%;min-height:0">
+      <h2>Plates <button class="mini" id="savePlate">Save this one</button></h2>
+      <div class="panel-body" id="plates"></div>
+      <div class="platefoot">
+        <button class="mini" id="clearTable">Clear table</button>
+        <button class="mini" id="exportBtn">Export file</button>
+        <button class="mini" id="importBtn">Open file</button>
+        <input type="file" id="fileIn" accept="application/json,.json" hidden>
+      </div>
+    </section>
+  </div>
+
+  <section class="stage" id="stage">
+    <div class="printframe" id="printframe" aria-hidden="true"></div>
+    <div class="hint" id="hint">Click an object in the collection to set it on the table. Drag to move it, drag the background to walk around, shift-drag or arrow keys to pan.</div>
+    <div class="navhelp" aria-hidden="true">
+      <b>Navigate</b>
+      drag &mdash; orbit<br>
+      shift-drag or arrow keys &mdash; pan<br>
+      scroll or zoom slider &mdash; zoom<br>
+      click an object &mdash; select &amp; move
+    </div>
+    <div class="selbar" id="selbar">
+      <span class="nm" id="selname">—</span>
+      <div class="grp"><span class="label">Turn</span><input type="range" id="rot" min="0" max="360" value="0" aria-label="Turn selected object"></div>
+      <div class="grp"><span class="label">Size</span><input type="range" id="scl" min="10" max="400" value="100" aria-label="Resize selected object"></div>
+      <button class="rm" id="lockBtn">lock</button>
+      <button class="rm" id="rm">remove</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Lighting">
+    <h2>The light</h2>
+    <div class="lightbody">
+      <div class="row">
+        <span class="label">Where the window is</span>
+        <div class="pad" id="pad" tabindex="0" role="application" aria-label="Drag to place the light around the table">
+          <div class="tbl"></div>
+          <div class="puck" id="puck" style="left:32%;top:30%"></div>
+        </div>
+        <span class="val" id="padval">side light, from the left</span>
+      </div>
+      <div class="row">
+        <div class="top"><span class="label">Warmth</span><span class="val" id="wv">5200K</span></div>
+        <input type="range" id="warm" min="0" max="100" value="46" aria-label="Light warmth">
+      </div>
+      <div class="row">
+        <div class="top"><span class="label">Strength</span><span class="val" id="iv">medium</span></div>
+        <input type="range" id="inten" min="10" max="100" value="58" aria-label="Light strength">
+      </div>
+      <div class="row">
+        <div class="top"><span class="label">Softness</span><span class="val" id="sv">soft</span></div>
+        <input type="range" id="soft" min="0" max="100" value="45" aria-label="Shadow softness">
+      </div>
+      <div class="row">
+        <div class="top"><span class="label">Bounce card</span><span class="val" id="bv">low</span></div>
+        <input type="range" id="bounce" min="0" max="100" value="26" aria-label="Fill light from bounce card">
+      </div>
+      <div class="row">
+        <div class="top"><span class="label">Zoom</span><span class="val" id="zv">68%</span></div>
+        <input type="range" id="zoom" min="0" max="100" value="68" aria-label="Camera zoom">
+      </div>
+      <div class="row">
+        <span class="label">Backdrop</span>
+        <div class="bgrow">
+          <button class="mini bgopt" id="bgPaper">Paper</button>
+          <button class="mini bgopt" id="bgGrey">50% Grey</button>
+          <button class="mini bgopt" id="bgBlack">80% Grey</button>
+        </div>
+      </div>
+      <div class="row">
+        <span class="label">View</span>
+        <div class="bgrow">
+          <button class="mini bgopt on" id="viewColor">Color</button>
+          <button class="mini bgopt" id="viewBW">B&amp;W</button>
+        </div>
+      </div>
+      <p class="note">A bounce card is a white board on the shadow side. It throws light back into the darks without adding a second shadow.</p>
+      <div class="row" style="border-top:1px solid var(--rule);padding-top:12px">
+        <div class="top"><span class="label">The room</span><button class="mini" id="envToggle">Show</button></div>
+        <div class="top"><span class="label" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10.5px">Room size</span><span class="val" id="envsv">4&times;</span></div>
+        <input type="range" id="envScale" min="150" max="900" value="400" aria-label="Room size" disabled>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   1. THE COLLECTION
+   Scanned .glb models, loaded with GLTFLoader. Each entry names
+   its file, a real-world height, and a pre-rendered icon.
+   ============================================================ */
+
+var LIBRARY = [
+  { id:"20-die", acc:"SCAN 001", name:"20 Die", scan:true,
+    glb:"20%20Die.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABQCAYAAADm4nCVAAAB5ElEQVR42u2dy20DMQwFXYuAXHLdntSTenJRQQ4BAsN24vVK87SaA48GDM4jqdWHvJSPz0ug1RvbQv/n25b2h74dff2ntTugpoOVpPj2gvOPsB9gywLYAKc/i6ZlANQQpz+KilMC2MIdf2vbmQC0iRw/PC2tmmpiouHsxTUegukGhqDzYQg6H4ag82EII/duhNABwHVxQwFUAbz/sab6YQiqH4ag+uGirPphCKofhqD64Xqg+mEIqh+GoPphCKofhqD6YQiqH77yovrh3VP3++FU5GkX/KWs+uEosPjCtcDiC6+IVD8cBRZfOAosvnAUqH54Sar64TSk+oMAqH4YgEtPGIAOAQGofhiAzgC/Ayy+MADTD7wVIQDwYEYAAbuhAoDPAwQAngu7Cgo5E3YTLuBWhBCAy1nuhsLXEz2QCbyaKISBN6RXaro05e1oIXTuK+H7AFD9r7yQsS50ejtsbyC4rY0PtcH0U3a2KrAwH9jUyT5xk7wTFkKnxh12TJyoVYEQOrStsXHrRN1ShHCw+ovNu8ev+8uA9vXN1MPPDzD1OEEjO/WMALBSSto9fSlxQt4Sjh8N4GzR0EpI+/rZouH3zMm287dxEzSSJy39NS/y3v+oZeCcyYQhno9CvO60qaapfgF43hW3NwUpQgAAAABJRU5ErkJggg==", targetHeight:0.038, previewSize:[1.0,0.84] },
+  { id:"action-figurine", acc:"SCAN 002", name:"Action Figurine", scan:true,
+    glb:"Action%20Figurine.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADcAAABgCAYAAAC5UOoJAAAB90lEQVR42u3cTW7EIAwFYM4SqZtufSffyXfiUG0XU7XTdMKPiZ+fWHg7yidsQwhMOd7eS2DIZ+hFDP9+FKZ2hqLiRkFnISi4rwcxJ9TPsCicOo7SNBB5hKaBs7AIVDNwNgUrQMgKXAUKV5yC4dQTVwFDPHACivsDZEjJf+uPJSVP649t1H6lJyvORnA1UVDjlDElv1Mz0yK5O1hTsgunzLjKihNmnCbFGW1Kts5zWXGFtd6aFs6aFbZxGRtJK86YcXXjNu7+7weMNVeZu+XGZcYp89qyCVc2LjFONy4prrDjhBmXDTj08VGY3gqyLajN65CNoY6YB04CHv5nXJ69nD3YFnq2awVObjxX6X7GWV4c95Ootu6Fs6fu8xglQ+iAszj4Fs+GewCFFdfdPbOuH2UE51ETglKHHi+lFrg0s9UjF53WthInAM1oWVpq8F7L5b0Cc/hxQ+uaHnWyotauFunaOhWow6odZrH8jDPAWnPD9dx7O7tHCo9D225QZpyh4AztDdwLt3Li1kicHMD7JxluPobc8DdmXGXFyZFgzxI5LUPnOTlAtu+yXII3L5TXJG7MOG8gHM4TaIg4b6Ci4cqx/nNxKA7mX2yy4oY/hGTBKUvNbdxqnKK9LWTCdc9/qLiuY1B3dktrfHjzQtyFOztGZSsBr+IDJs1hCGZ9wiMAAAAASUVORK5CYII=", targetHeight:0.15, previewSize:[0.66,1.0] },
+  { id:"baseball-catcher-helmet", acc:"SCAN 003", name:"Baseball Catcher Helmet", scan:true,
+    glb:"Baseball%20Catcher%20Helmet.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAnCAYAAADwxU3sAAABc0lEQVR42u2bSQrDMAxFfZZAN93qTrqT7qRDtYUEhEliJ2miwVoISlfmP+lLHlKm17s4CvgGbkTxGF4W+hOYO4JmSAngjxnPJ4K8VIXlxdFJ8V1VRGTxZSSAmy3HrSV5bLRXQZiypaiW0wMhAcyZ+KT45iBEt5ythrxAh1EBgJL4VNnekAC0xOdqEuIRLUhTfFkBYGUsHUl8Fr5PAsJadYQEQEYAsFgLidNUlcko+sTTmoTqdXJEAGBM/CXj6z6gMpqOlv0oMh3Ef6R1ZjSi/Ui/r4+s8WkbGhVAqaaiEhmAtR7AVVLIHkARARSDANYsCcTvBKCwL8BswnZgJIBRIKQF9Z2c5lGE4sFdCADgMPtDAfBYBTAFvJDxBCDkjRhmBejfCVNWQR8A+Ra/tYM88k4fnO8H9r5RwKNVXqotODoeGV1GSRH0AdBGGcFONVCK13Xt2YyjE8wZP0QnwPBChNwJ00V4reYoKz0fZnWIclsWasYHUylDpj/uPX0AAAAASUVORK5CYII=", targetHeight:0.115, previewSize:[1.0,0.41] },
+  { id:"battery-bank-and-charging-cable", acc:"SCAN 004", name:"Battery Bank And Charging Cable", scan:true,
+    glb:"Battery%20Bank%20And%20Charging%20Cable.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABMCAYAAACS9rJ1AAABQUlEQVR42u3aS27CQBAEUJ8FKRu2vpPvNHfiUISdFQXxiaAqzFvUEhn1c0+NBMvh67h95/TijDc849Fnjhd970c+M5bAYGQXAAAAGAQAAAIAgAAAIAAACAAAAgCAAAAgAAAIgI+NH+UBOIIMwQbYAAEwMcAS+u+m7AAuWQ0kC2AbSgBsQwGAbSgBsAlhANfUAoDNoABMDeAYKgBwGwoDOIbCAK6jYQA9UACgB8IAeiAMoAfCAHqgAEAPhAH0QBhAD4QB9EABgB4IA+iBMIAeCAPogQIAxxCAuQHchgoAlHEYAEIBAIQCAKVcAKCUCwAgFABAKABQymEACAUAbkYFAPqgAMBRFAawBQUAfsApAFgn34TtWt4FMBPG2A345jwSAD+vquNDBr4+M4M0wG8g7Sh3v93/EeAaSOoI2f7ydt+TM2vey7HAeKZ+AAAAAElFTkSuQmCC", targetHeight:0.11, previewSize:[1.0,0.3] },
+  { id:"bear-mug", acc:"SCAN 005", name:"Bear Mug", scan:true,
+    glb:"Bear%20Mug.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABUCAYAAAB9czKDAAACXklEQVR42u2dO5LDMAhAfZbMbLMtd+JOupMPtdvsbIrEki0IyLyCNpnhIb7C2h5f31uw6AvZqkjkn8uv7AciAPC1+n1AFAA+sk9Ke3JXPYCa+TStCsACXIq4Uw3ACCAxdLPt4H9CAbTEEN6dltHE4lR8y5oBrSI6GIveyWady/esabVT4A5wxoLV4Gg3ANgFFsQRgKAsF5G7ZCwrSusFYUVJvso/AoDVO7qdXiWM8j9YZVu6nXeNLyF7+nc5PQDevRMpCkJHAMiML3OaB5QCoB9SfsXawhSA9XCjAWDc/3sMLrRa6nkVQCs2nLGU7kRMgqy/igvqAtCZH8EF+QNoALAPwM8AIu/nACDBBamS7ucPgCQAcNdA3EYAaAIAWi3/zwZgq2j9ZwAIAGyD71kAGwBsg282AAKAWABa0f9nAtCqZT/ZsqCS7gcAgdlPpkpYqgOgGRfkfp4BtAft6FAADGSCAWyPuHYEAIKH8gA4oQgBgB8ACToFDQDnlCHUAH4ARhUiWL9tIXZFKYL1z7vp2d6MYP3zzbjZzESw/rl2tIWFCtZ/LQ5YWqmi/GsjScsiqbEfdv5WhLXFvlrcq7r0bfbFLHaHnU4BgTPB5VwgBKakFFBJ9gOAENSaoI+fZEeMhtqiAHBJSQBwGgJiABACsyAAJAVALHCuhPnwRmIA1AXOzTgAAOCei9pkQAsMZMiCAkeSnILAoTwQAq+lACHwZpwVBMX6c74jdmc4SwC489fVlwNwt4eCZHUAZytsXTUArwLA8rHolsn6KwAYiT1HMgrs8vJiZQBWz69PrWr9ACiNI18dESM1AAAAAElFTkSuQmCC", targetHeight:0.11, previewSize:[1.0,0.88] },
+  { id:"bear-stuffy", acc:"SCAN 006", name:"Bear Stuffy", scan:true,
+    glb:"Bear%20Stuffy.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFsAAABgCAYAAAByiw73AAACbElEQVR42u2dTW4DIQyF5yxI3XTrO/lOvpMP1U3UjkadDqRg/PMWT6oURU2+cYwNDzjax+dRXPySnP6+imb8r+qQdVAE2GOiVxTrm2LA7getEyTvpJdqsGUS7LdSC3K0IXBE9TwJYP9IDSQVYHPHl9bdwLOnh3PDooaijLDJGOKI0sFmx7AlG2wNIMkAm4PA1gywNVBkU2TYkaL6O5WgG7QRR4atgA3YKdOIBhRgW7bwGCAN8zZKP8BOCZvQQQJ2+OnVdLCjASePlYUMGmEIA+TvOVYGSzhOBJx3VQ+j1QQlAM6RyrSr25SirUlmqIXP8L3W38smoqjFnLtYbm1As2HoIcEEkaGdAekjqG8EsB/8fsjXgY2V1UGzpWUYVQdg741owF5sDwbsjVEN2IZRjQ7SYIfYajM8UoghbAJs+91iXCCtuIEd2VAzfXC0NlbeHZwC2Bv8HwLY8PGlhh0p2tMd7iJoagB8e7teEThnhO0VeFrYB2DXLg0lM+yjYaWmdHSnP2qu/IIvohuwfZt05GI0v5saPb9OJ0M6FR0ohw9RlLZh3qBCzW2xfrgqyikybF78IahAZFMPbGpO54CDDZBdOVs2/eQ4UVQ/BpOXDy4tz/IZ/wWbHP0EKfgA+Qg7XHPgPJVQNNhP1Yzn3bxHdNgpvCSADdiADU2AjZ25hqUfNvgb3+aB6DaIbhxfsfHqFABfmEpwjMVG2AC+6bwR1N+LqpHqW+zcHu5yd3U2db7vKqnW1Hi/Ez3SwwkLu3fFxtPDSA3b28OgyrBHUpW0xbN+UN+DcHf6WeW723EVuNHO4y7fC+D9P8V0v+cLQQ0EFYwV5IoAAAAASUVORK5CYII=", targetHeight:0.25, previewSize:[0.95,1.0] },
+  { id:"belkin-usb-a-to-usb-c", acc:"SCAN 007", name:"Belkin USB-A To USB-C", scan:true,
+    glb:"Belkin%20USB-A%20To%20USB-C.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAxCAYAAAAlSqxqAAADRUlEQVR42u1bSY7jMAz0Wwz0Za78E//EP+VRgwGmgbRbErci5QQ56JJFlquo4iYd59ef4zNKB08G/fv+A1DNoP8gP5RxvJolrV6GF5/Js9VtXOOv9b2LJXmHFJAhgXXwHbVSCgBf7RqEkUjUCO4AeiXgYpjfuxsoue4fpHfKCBfJiTbossOiu0GAayklYAfImoV3+Zbrc1XHv8tJjuJiWUQ0EnCwP8I95R0eiXdIYVjleMS5zWnym2/riVg7GwkYSQx1+UEU8M/bjQegk8MCOWCdM0fqjXYEGB3BCRDlxb3Ar+a1RhlaBMNOQOmuBIjiaKKxtTQkUh4Zivy+nAApSmo882Y02Qsod/oBBEgcdOIdWeozoIcxF2n1AxmQOBFBrbJWdNEsm0CVFvEsWxdtmaYMsSg3EcP6qbGAd3iyWcQCpOiltISQE37jGpFBibAChaoaaiUCRDFvlJMQwHFTRbKmLQDJNkJySAF9ZkiRtVqydqogQMCx8LPlRAilhSRyUVL1MM6dJkGTHqTsyJnvE8jpLytQcM1WZy0oAmjQxKATV5a2dMNQVccMOJ7yhWQNdTZZll1ZaD4pgAvA6WeA8fyXs0HK1WJosBABJD6cbVwUWTCqdpQmgCcPZUMjhR0NdUE1MoqKaRHyIARok0Tbd3I2lnYBdZwIeWkCPOEaTY7YcUOJ4SiOSiSRtKUIyGomTY6ASCP4GemhhL9Ll64Rk8ilboIuJ1c6Xk4aDCQMzRAwkq/WjlJQehgklZBELCNBo+ipmwDr8whcZIR0zrIEjP7XKT+a46TFqemdDv8tCJg5TirsZ2QjpiUB8kIE0EV6SKklVTh8SJQXOUGm6W81AaScwuPCPi6hfVz0BNnMGqoPNvGOxvnA4OAtyWgThiZn8Rlocbwo8HVm2lKRYGqHYzPnRasubey4SCJV2T2yzcaByqf3tgm9E/ijliSi15k5CLUi4+3AnzXlCRA7j6ISMTZiLDdcOsob0vF8j657OlecsNw7gN/2fMQVJEtnjALyxRslp438zI1HxB3dFWm7JOfWV5S83bLMfVopzmpnUtvq7HdZ2AxodhITJYeSN3tejgDUzkJehd0K/CsRYJU7OZvv+CLGX+/luWbVWJVDAAAAAElFTkSuQmCC", targetHeight:0.019, previewSize:[1.0,0.09] },
+  { id:"birds-nest", acc:"SCAN 008", name:"Bird’s Nest", scan:true,
+    glb:"Bird%E2%80%99s%20Nest.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAuCAYAAADXyhwkAAABXUlEQVR42u2cSw7CMAxEexYkNmx9p9wpd8qhYAFSFfWTNGnGtG8xEgsqYMa/ODbT4/mabgD7IMzg5rt5JSx9cZQwy4hPGUqEQoAMYcGKf6/jyjNryAWKG59pVxcg/5FWSeYImDcB9iwjXRBuBLCVsJAujnleiAoB7kByiQCxp0dAfntYspZk3VKVgA4Ju/SNEWKrBDA8QIvYSwBi/8llK5YvzgM1NT844dBWe/ACHeM/Sdi5B2D5giQcGlq8oIMAEDe4EqLmF4uA9Y+pimxPAOK9KCcQejQXOgjgxQsQQOwFCCBuUSCAMP4jgINTMQIIrR8BHLSnEUDcmqANIfYGev/inhCzP+I8wACWg3MA15COBMALBAcxpiCEt2KMJDr1AHJB/wrIaueCyAXn3gdbyWAWImyTGxaQr8CyoNFIqHRR2y5ak4cRS9g9p6OP/icDJDvclO81fxr/heQtvAE8bgoMB47KjgAAAABJRU5ErkJggg==", targetHeight:0.072, previewSize:[1.0,0.48] },
+  { id:"birthday-bunny-figurine", acc:"SCAN 009", name:"Birthday Bunny Figurine", scan:true,
+    glb:"Birthday%20Bunny%20Figurine.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF4AAABgCAYAAACUosWzAAACEUlEQVR42u2cO27EMAxEfZYAadLyTrqT7uRDbeMiMBDEay81/LyCRdqn2REpD7N9ff9syWoctWWujND3o+bxtwHet+Yv6OcCvAD6nlH1VcCjeKcywOsK8AHtZgBeo/gJeI3Hp+tsqnQ16eBXUXu6i7aS2lP5fTW1p4GfuZP5rwbg16o9heqzPAHfLQO8/6Waqsup6u/hLaeyzYS2nepqD6v8yt4e2u+rtZCAD+Tt56HKAL9e8edDkB1EN8WH+UVESobtgWp6H0BXZcsPYLV/zyTA3WcAFC56as4+EKW1nyqtYTr7AbrIfoAuOgCgi4YwoIsOgXZRZEW0i+vLnoJH5Q/aUICLbAfggcED3MFuAB5I8QBf0NkwAIn6eaCLXjQZgkRv+Khd9NGEy/SZV8+7L5SA/9y7+1ufAwEv2qnC40XZeoYm0ULDpweo86ViyQ/VLcb315PBvAD4Ttp2ZBt0KmUno0f5liwmd45kL08IR4ppR+qo2i0mWOVLNPpGiHVSe7RVHAN8zR1XwAfsdKw7eKs6MGVYqS89OAH++i/BZfe12z+RCHMPsFAsugdYLBa1nZ39G/AsGAMe8IDncgU84AEPeMD3WWADPOCZXgEPeMADPuK7PNE9UUsJeNEHEcCLfB7wjcAb4HUpA8AT4egFftBOElySZGvYBmmUJMuk/uEVZu0U0R4XqnU+/h0YcoB36wXslGY2+FIv/wAAAABJRU5ErkJggg==", targetHeight:0.1, previewSize:[0.98,1.0] },
+  { id:"black-heel-shoe", acc:"SCAN 010", name:"Black Heel Shoe", scan:true,
+    glb:"Black%20Heel%20Shoe.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF8AAABgCAYAAAB7YK6NAAAC2klEQVR42u3dSU4EMQwF0DpLSWzY+k6+k++UQwESoKbpylSO4zh/4RVT6SX9M5Y4zrf3A1Us+iz+LtL6vYCtqy/09FAMfNuen56KgD+n53+VAN+m0kUJ8G0j52fQlbsNANz2yHnMerkzBgC3XPKEf/V1Af74WU5uTBDg28/vuWcNAOC2yKHKGREBX3+KqfW9wO+YYrbgC/DHTDFrF2IM/PGR82p8KDYakHUiJ7cFcdkAgNbbQk6te0CAvj/FrMF/2YCAVpo2VuAn4LdHjnT8TFXvB3Y5clgRX4DfFh+kFDn/ogfY5R58KOMz8PXwCfhjIkdzsP3XoADP4/MgfAK+fd7/aVSgA9913nMm+xn44/KeCoMv8AdGTunaSAL+GPyaayPAH4RfmvPTDXxMNRt7MGnmPfDr8Ul7sAV+3xEgZQ7Lga9wH/Nqi4FvoAO/8+z1bm8HvvIqFfgGsQN8J9NN4C8eP8CfGD3AR+b7u6MD/MDwwFeA58qX44CvBC9K44jsit87uJJyI2+HT4N7e0v8bIcvBr29dtW8Ff4MeOA3xo2cNvtFW+DPhN8eXyZETc3fD4/Pk+FzzxAan3qW+8C3j5sZn76wN9bYSa/fEj8Bf43F1AH8eXs3s54pHL7lptnd5wqF37NHz5Hx+UV52qMPh89n/5FcTWnePDii4Ftfv9ComesONfwV4SUC/orwlnk/FF+A34UvGvhp0fKw13RYz2yAr4SPyJmIn4Bvg//4H9LSwr3eOnJyHfXIIa8M7GF+X1zlar3Yi8jpxOcN0GdGThZfNoFnj/g79Hw5/R30bINPXvEPxM1cfEHcmB9z8upbw15nN1XbyhH2arzmfBM+Iefn4Ufq/Stc6OIox4Je4yZ7mhXtkIRPn5e6qmJn5fghp/BXiUIRTqrEOfxz7/993poWE6CPqZaPjQB9Dn7uAqwVOEdBH/FCnEZjiMGt5pD4pU/J1Y1kio58VR90bPjnf/ShJgAAAABJRU5ErkJggg==", targetHeight:0.24, previewSize:[0.99,1.0] },
+  { id:"blue-cloth", acc:"SCAN 011", name:"Blue Cloth", scan:true,
+    glb:"Blue%20Cloth.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABCCAYAAACo/NMFAAAB3ElEQVR42u2cu5HDMAxEVYtnnFyKntATe1JR58BONPqQEvHfYEOP7H0gQIIyltf7b3Ei+oi/WqrIyxdpH60bEQDoRf66IwYAHa0nAgBh8QWAtlkpRyvoyfN5Qs3iiACuzF8760L7ii5M7n1G6zD97PMcAcAd87cQ6KB4zxAPmn4EkjMC0BJPBtwAwF7NCwDJ9BEKgvdtaFaRFwBUFABH3YYCwIRDDxc3Xx0AFTfbFADD7PM+F6LeeCeEqDc+DwCAcRpC+jEuxppXjJAiAKShzkKMHk/CXRAADHREUQMStqNh/sC9Nsw3NH82AOz/b7wtAfON7oJnAsCe//57RssT05HvH5o/AgC3WALmXwEgmC5r/h4ARLqi+T8AhHw+/6pxBAAiXvCg1bsCYJ7QQau3BmAVKOX8syIMM5WiHgAcGA8ABukGAJxEPQA4BYDDmDEArAIHAHAoMwaw15hDajICgH+5KExvkZr5U77LaQUg866KowHIBoEiAshyid8ipqBMq4IyAYgGQXR0GsYUGEa/NYAIEMQnN3oeW5m28HoE4BECVQPg6eWApvWbPc7SpCrmewWwVDHfM4CWNedHAcAVzK8O4DdY1XRKu+fB1k3IcAzvvnnJM9JRZQ/R3aN/GNyFzrlvDGYAAAAASUVORK5CYII=", targetHeight:0.11, previewSize:[1.0,0.28] },
+  { id:"british-pound", acc:"SCAN 012", name:"British Pound", scan:true,
+    glb:"British%20Pound.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABWCAYAAAAwu5OIAAACNklEQVR42u2dQW7DMAwE85YCvfSqP/FP/JMfFaDoITWS2HFi7UqcA29t2ni8JEWJ1OXr++cykcWNDfE/z/TglzvWAHDc2t+DzQcPd4/lSABi441pN/LO1Zfc+t148paebW0EAO2DXzgegFJZjgAgDB5USRWcoQBHyxFiQKICLQBUYJCGogIxAFRgsBBDBWIAqMCgFDG7CsIdwOwqsHFFW8UwXJG4GtpQgb4c3VCBfj8ggaDfkMEViQGgAoMtSVQgBjB7VjTEpjyuSAyAtYHBsZTEFWkBzL6Jn+4AZs+IurmiM44D4oo6Hk1MXJEWQAUVhDOACio4NR586oMWXJEWAFuYBv0BBGSDBg3OFBl0yFCmEAOgWGfQI8ZGvkGTXrA403dJJq5I36aaBGQtgIYr0jdqB65I3ylPPDAYVUBqKgZAPDAY1oErMpiWQqlCDIBShcG8II44igHQg2YwMav8Bo7DWLLSh7scmpVLN4W7DOcre6LCfezk9AHZaXRLSRW4zQktpwK3EV7l0lLHSYKlMiLXkcUAwBX1iQPOg61LrIxHHEkPAFRQB0DMHojdAbTZA/EI15NM7YZGvh8GAAB4Pw4AQFwXAoA4GANA7IoAAAAAuN2c53L/WJdAvP7iey5he+eyzL1/o4L9C8Lx5getH+yCHUtDW/G3sns96Jk/BoRJMS5ejBHYCycjemQ0ADM9llIBSm5ljY5rgKOZ11pp935mr1qPZnMvp+iz3CnfQ63x4TXRr10BaevYPFILnJ4AAAAASUVORK5CYII=", targetHeight:0.07, previewSize:[1.0,0.9] },
+  { id:"buck-skull", acc:"SCAN 013", name:"Buck Skull", scan:true,
+    glb:"Buck%20Skull.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFgAAABgCAYAAACZvLX0AAAC/0lEQVR42u3cSXLEIAwFUM6Sqmyy1Z10J93Jh8qmU+VyEBZiMEZ/4VXGfv0tBIZOX98/qfKiz1XzM3y6yPE3X3t5fuj4QFneCPl8/98VCtcDzAbgHKxExK0FphOYFdaadgCf8LjwNaTWCUyXRPKlZORwEy47cG6wEgWXAFsHzJl0RkotjwY+DNfOA5m03Jm16Y04kFFF+eNa4DvcKLWUjchHDTADVx3oyTrL9aQ3cgt21y2ZgdHf2ly0N+AWGLi2FIvyNSoBMyYQ5q7i6vJvMcwyawPuvVEunFlgQmlwpViswEivP8V0qcOcA0Z621OsAucGN0DWpZhLwHgSUd8T090CWGlwQ+2974dL6+LHGVhQHtxP18kCjPLgn9GlQoqTVh4AXAdMJWBG/W3qILhUZtGe9QNmAI8pEVxqdQHcnmAB8PjFd202DGAAvwuYcsDog9uBtYGOS8/ggNgRGJONPsCsAeNR0WDghCfJXYClBMxIsftphrZseftMDsi2DShqOLHppA+wambdeAJk59Zey+NoINdvTKe7zX9A9gOLdX+wBD420FIeqo4QCJLcZtL6C6O1cNWls+uIGRhXepxVjnycS6x9bwuw5Q9JoNR2T3ANMm0AK624XuCmW2YjWNNrHDmbeVPJ4EpY8+ua9Y7zBml1hWbmKCuLQLMD1R2UJ0bcpxLdAuseuJ/qGWcNiNQI2/y/rZSWnqDcoRR0uctWui1n3/bXsWHIXbTSVLO2znEH1KU+N21WmuVym2vpkpmD1U7AFvjlYd8I7B2sHp2yr7js1wv2VZ/899SEBMCDNm0AeNH0LrcWvVtyl1se3bGLkKjAs9szAHdO7ZJnTHYpD6JsigZwx0s7pA3gznWXATwWGAmeNNBxtC5CIrZqu66mhQWmicD0FXQ1jaPg7rpcGXYtYlYtTgAeVyYYwGPLRALwOGAG8FjgBOBxNVgAPHbCQQDWt5rKrul9GrhXPSYAjwF+xYfnATgIcALwep0FgAceDnzNofOVzwyzcr3qDPQv18un0BpDnPAAAAAASUVORK5CYII=", targetHeight:0.45, previewSize:[0.92,1.0] },
+  { id:"cast-iron-teapot", acc:"SCAN 014", name:"Cast Iron Teapot", scan:true,
+    glb:"Cast%20Iron%20Teapot%20.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABSCAYAAACrKtGeAAACpUlEQVR42u2dS47EIAxEc5aRZjPbuhN38p1yqOl1Kyh8ytgktfCyO8LPlE2C4fj5/Ts2MHysDFj6sWV3tn3sdLA0gLI5/QwyiwLydseHw4h0vCVzfA0GngRgF8dfGXYHYKTEWcgVVeiMWBX1Ixq8Oin2VF00ECsG1epwbFiRWVYAyJDgFuYsZAIA76hJCsIyAMDmET8rqd1jXFXplM0d31vRIQKArayfN5AlrARgD9F69mzACgBvdn5L7oMngBr944U2BMHjgXgpgCEIMw87JT1dEIwJoEh6OOrAjP4ix98GqTEAQNE/VaRgFkBR9E8Fa5kFIPmZ9xcdgBzdpxgQgCQyJADBMsT4M+n/WDU0BAACQMsDmgG7AjABiAVQBGA6ERv7XVCmSLOkgUErQ69kKPN7eEsIALMAkEyGWvaVZsoBlA8ylmSArdsIswAwr0+SAjAQrMw/RkL9z5IHqoHAHHxJttTPtFGg6iPm4IuqoFuJhAcAJEx0WSsg962JWDSgmrH7iL8NbIVYQnlR/1ZEKytm9J+9O3pkymd39Gxf2608e1UiNUf3NsPtauVLGYwBADeaiIvK4+mOnu4xvktyvX8uh3eWwazzGgRhcA0y0kjd8iDI+X0NGiAmnuMhlU1IDmBIkaK/Q4rYJ5qYcgCnQ0ZR7GNd6wBB8FugNS/EJCfOs4D1uU82mAsYOw5kExUR86O3bECGBCA4GXuc+SbrkCHWzjPZoAwJQHA1JADBeYC9/U8mAHvlAa/Tb2VkAMoDTjIkABsBUB4IBqA84LAWWH0HgGwiCWsWBK4DBCH4XZAgBL6OFoTgDzKC4HgtVsQlPdqS4tCgIQh1p7uenv70NYL77azZLmtj9GhdmTX+bnlDd8Yb81oi8jFH5K+8hPkuSl95ktY/Is0Zp+I1u00AAAAASUVORK5CYII=", targetHeight:0.171, previewSize:[1.0,0.86] },
+  { id:"cat-beanie-baby", acc:"SCAN 015", name:"Cat Beanie Baby", scan:true,
+    glb:"Cat%20Beanie%20Baby.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABTCAYAAABgdgI7AAACMElEQVR42u2du43DMBAFXYuBSy5lT+yJPakoX3AGDMOyJZncWUkTbCzhDfeRy+/l+vN7SRDlL+pDXM4SWcSfXkQVwHjB7y1+mok2+F/aw3fKGQCUN2JHQ6gz3ypHBtA2AJgGidLAzAsH8MlqiCwgoCMA2hfCj4RAWV8ogNpJ/BEjoyXf2z2AaUC0fxAl4N+qAMaJNGWwoWxDzigQa/5tlwCixV8LokL9TggAUvxn4cpRAJSFP9SSiP+pwl07OkMBvJssu0dW4edA1ASV+GIAdSfijgYnADgEkKBTRwAo/sAsiJpIMws2AFD8gM5Y34dtSN+HbUjrgbPgueJVfBCAwoIA7HRhAIoKArD1g7WAAOChqAC2RxHAAazIwguGkGkR/ZR25PQD3ClbCcNZkHE/z6n6BNcB4CrZ6Wg4C1yQgSG4JAlDcDsKPDx1QxY8PBUAbEV72Od/6CxwWyKcBQKAs0ALgrPAThiGIADYigQAT9gJAK6QPR8AZ4FDUDgLBACPiAQA25CdMGxDAhCAAOwHBOAoSBtKWIgJIGBCzss6Es+GOicUsCrmfUGJV8S0oQSL8toQvC1FGwJ3xmlDARt0yavoPba0EoD7hAYc3KNew/Co0kYAZkHnY6vkmzAe1NsIwCzoeF6Yfhnp9Ie19/5IQxa///quCLNgWVFVr51ffd3DK0lrWuKraETLjgJQErTIsuJfPz2pGCJ6TwDREHoLVAnRewN4vHW3dZgzqhmEiYobBalNhec9x40AAAAASUVORK5CYII=", targetHeight:0.16, previewSize:[1.0,0.87] },
+  { id:"cat-ear-headphones", acc:"SCAN 016", name:"Cat Ear Headphones", scan:true,
+    glb:"Cat%20Ear%20Headphones.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABTCAYAAABgdgI7AAACcUlEQVR42u2dPXLEMAiFfRbPpEnLnXQn7qRDJUV2ZgvHkSMkePAK2syGDyR+5eP8+DwARb6lXYig/S+Iiu8DIgRgLzqo/JcoAfgpHwYCCoA+IUoAc9ImAfSfv0EADtYf/mLOEvXAQsh6+cJAqGT9ISFkv3zvhACcAei5t0zSEO+ADuQFbfDOagRgC0BmvI8A/I5JrQ6gTVq9RYhcMg94t0BxNoxWoQ40CmO0qdMrAZBNAK6OpysYUg3A4QTgNyhKALkEAoAkBgDTEcsIQZEArA5JPUQIwNn6K0xFhLb+ii3JKOFs6Zbke+b7Vxa+IhOH6AeIsfJ1cnbU6vcIAgBL5c8U3Kw9UlA6YnrGbTe203gIIJvyrS3eoiwiKE15PeOPH5obQxbl75jzaSu8MEOsL4GM5LEXIitfA/5OOAAoM/8dHYAAKx8CwEjypKArR0+OyW2zof/tjyrgvtfSMHiX4lFXjCQKAM+ysIAECcvG01tR5bcdHhrV8hUsP1m2oKEFLV923k8Rld/AMvMlK0pVjx7d7anRrL/cYyDRRkCOmwW3Ve8Biaenog/D6kXj/ck9It5BQvYBqDtlaYQIrcoouBgll+ZBQpUx8FebcGbkZUmEFqXkADNMSwDJMvMqq0BhyyK0fueaVObwE6IgyOPHuSDI44cA4q6Q7gLA89/RC+gBBEAAjIIIgAB4DBEAAVDpDrkAq6GBADAhcwYgVLgvAHqBw5RepFH00lEQL2Pnhgy9wGlIuNozkeH2EyKuJZXphkVd0Chx9IwAEB49/h/xkSKeoKfTXprXI3pP3vN/ItYvJ4b8jNWoMiJ9se72U1Ke8gXNjfLxRl2F+QAAAABJRU5ErkJggg==", targetHeight:0.17, previewSize:[1.0,0.86] },
+  { id:"cavalier", acc:"SCAN 017", name:"Cavalier", scan:true,
+    glb:"Cavalier.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABNCAYAAABZqmHQAAACNElEQVR42u2cyW3EMAxFXUuAXHJlT+xJPbmoIIcgDmDPaOMi+x14TDD6j7sMbR+fXxvWZXph0vJ/ELJN7L3BFABj9uPJpVH0ZhAIbSf80QoA6lPNbmQKgNdevxsbAALFP0JQAMSIf1oTnix+CRL/X0qiywGAu+2JbKPNDI4CvB8AACD9AOCxAAQAtKGPBBA2CddcbHTdLFXcWqXyfE8AsydPPVlqycnV4J7UxAuAJhn5s5nLOhrhK2/GEP9mABA/MAUp4sYBEISNBYD3d17M33XLuIT3zwKA93cMYABIIP4sAAjc8UkiAOyLbdUyEQAOnx9aAiD//6WarvU5AIyLLAASpp2ZAFi+DdZQIsC4zSQCEqefUQBsQAMBIP5g9zMCAPEn5f8eALSdE72/BYBQcOfm/hYApByD1FMLAK83FP8dAMQ3Fv8VAMSfvHJoAYD4Rh1PDQAKrlPquQKA9xu2nO8AMGQ55v4zAIgdCADvD0g/RwAlqLhdvTz4OAAZD1bu3H5GAWht6eTO+f8XgC7gTXIRNQUAwYMMAGLFB0BwEdOVOyBrAKt7//IAFAAAyB7BjwQg2YrwtqgH6UBn85hJWBJGQAu8bXUAGYcwbfhbNwDFGIIkAlAqz1w8AXg8sCSJuqBSeVb1BFCzDMuWkrwWiWZRHHFoXRCAWRRHhP/KADQTAElyCO+bszQAegWYHcYy0buXBHAs0uVQtLwHs+PboaUzv6t3R+T5Wm7GJ4t/v8yQqN/3DThONm9e0cZxAAAAAElFTkSuQmCC", targetHeight:0.097, previewSize:[1.0,0.81] },
+  { id:"ceramic-vase-with-flowers", acc:"SCAN 018", name:"Ceramic Vase With Flowers", scan:true,
+    glb:"Ceramic%20Vase%20With%20Flowers.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF4AAABgCAYAAACUosWzAAADVElEQVR42u2cS67bMAxFvRYDnXTKPXFP3FMW1Q5eC0GQGepjiZTugAgCJ058RPFvX/ev3xdkqNBf4Z/Xp+MXQI2XTyL8cIwAqk84AcwZ9H8iP8ckXRDAGwO+Vjia7YwIXgrvKQJszWZaRV76f2IAny6QRHGuJY3iRodHC6BTFun8/35E8NQRachE6Op/jRaetYDnwtaf6VApKviSc+oBxZ2JUX4eMuwAigg+dY4tmtu7cPk52Lgz1cWOFEZypcnRNJGM6X0aWcmXMkB+fo4OvifCIaNN5sJnJVm4J+isnI+13blDlsgN5oIaE6Er2yFS8T134KkjhJNGB1lrmlLNTX9XDNmqu6iGHiKO0pbVLpAG7qhvWpw7Wc1xs6YYnsLEVpF7fGnC4hNK4M2/6aUG8w0sZ1o0AjwlUgNcMnMlLflBBOiW0K1nt1l3nuYnqk2ed/BaCCcTTdzw6qZ3+06DF1wqQL9a//cQm8sEDavV8tev3WsVcpVZo44iWljw1Fk9dK/lnksGPAg8e3Cgp4EnJeF5kula77HbxJ3Q6e4rYWwNngrazR3gR0Gj3cFrxTHJ4m4xnos7IMs9eW4nQq3m09mSs+yQo5xra/ZKX0rFqdMkZdGpkEMcAZ4btJ0HhIh5X1QAXtd2rgRODb3XI8BTJbjeISJLU5pOiePF0Lwmoyl5ClGf/EGp4X0s+Nruv7XRQYUZmaXXvtrGa1VJudtqK6zU1Gm2SfEYx5dmU1Lo2myidCRTLm5w8DBLw4WBIc18iHEnuRZvQ0x8O6ml7AhedoEXCTxFMQW7gQf0ReA/gD4fPBUmbWUnh/k2eDL0MLmyqAXwL9w+DvBOwTPAj23XQdsH2ngZDF0Afo3WM8C33+IO8JPAM8DHBw/nutDcAPwiBwvw0HiAB3iElAAP8AAP8MeBF4BfAx5lgw1MDTpQqNcAPMBPAs8AD/AAD/DvgxeAXzNtkD9tD+AnT5QdswhvPEgNk2YDwK8E/uYT+VyD9wJ8Syc8c0YS8BXw3qFvAz8i9C1s/pulXmi9AbwEBP+JDp6CQg8d48/KRAEe4AH+ePASGPwFjQf4Y8AzwklkrsckUNvUagi2fV2tRmBiUJ3cvgsVoeu05fjHzEYIV8iR4x0CQO/LH3c7czsGBbMFAAAAAElFTkSuQmCC", targetHeight:0.32, previewSize:[0.98,1.0] },
+  { id:"chain-links", acc:"SCAN 019", name:"Chain Links", scan:true,
+    glb:"Chain%20Links.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAA7CAYAAACE0Y8MAAAB90lEQVR42u2cQY7DMAhFc5ZI3cyWO3En7pRDTTeRqjSNnMRg/g8LdjNSysPwsbGn+fU3JTZ5m25sYrLMH2dvW36YFADfqF8aTApAf9NG59NAQIv6rRl6XUB2PsVqQEs5dBCYnL9aAQhMOwXAQeMXgADzcr4WgAKQHoAVgHEAPItvARgc/WtnXAAGRX+poMHRD5mG2KIfbhWgbzvA7wmh6374YswY/VBpiC33wxVj72mFZaAZIwA9kJPW+HeVhi4A0ATORF0FcpQlWv5xAbdREPTge+QIgCRJH6h9Qav/ZA+Akjk+WhGd9d/0BOdHAbiSNTSDXkevA3dStmbQ68gr4G7g6l7qMUIAMufcYtkFoBX9YWcbwr4CLLHzbVVBrOpHsjt/BSCleMKPVL86Yaa0MyFE/t5WhFbBdVM79isljp5gyA5AvL8pwxhJZgDmLQQ822x0ABqhws4eKjwFgERJ4OjNJwQJevf3neo/EEYNo2SoROT83mMpRpCKeq3oS5038uDVZe39cUg+vPb0blhWYzxXdqk7zJNxEFsf0bMxteOa4JLe56CSzQ/f7s7+RI0lXDnW86wh21tB20KeSWm5HOwjXWgzhohHBhANwdXxqACiIITNkqI+9aVIeZ4RQO/+Yth1JqpHUC/0FjYPvtLKBuDM6khxie8fbKorGbKTAgAAAAAASUVORK5CYII=", targetHeight:0.048, previewSize:[1.0,0.27] },
+  { id:"champagne-toast-lipgloss", acc:"SCAN 020", name:"Champagne Toast Lipgloss", scan:true,
+    glb:"Champagne%20Toast%20Lipgloss.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAABgCAYAAAAHBrJUAAAA10lEQVR42u3aQQqDMBQE0DlLoZtuc6e5079TDtUuKkiwJGrGmjCL2UjCA/M/HzF4PF84mfQJi8T3OdaLsLGQPzbnhsQCsHHDkYwNyF8RhwewLlM5QDWQ1ACmAKIzkEqAqj4wYOC+QDawG4ABA4eGTgn0nmosARowcBpIagBXAD2bLbYAjgTQwN+raPw+cBXVMyeAKQAaMGDAwA0AGGgBqBr6Pb92WPsJd3sg1EAeHqieQagBqgFcAYQaoAHlQcPA/EBSA/IyzepGi9bbN6duhrSGO7Lc9sEbNWJt26OstSoAAAAASUVORK5CYII=", targetHeight:0.12, previewSize:[0.25,1.0] },
+  { id:"chromebook", acc:"SCAN 021", name:"Chromebook", scan:true,
+    glb:"Chromebook.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAtCAYAAABRXm6KAAABXUlEQVR42u2cMQ7CMAxFexYkFtbcKXfqnTgUCAmptA0k9rfD8AavkP736joZslyut0VcVVAlYF2tKqI1m9aufpj1WXfqVSUbAOEfKxUAgU8EUAn7UDUTAIEb7FcBKIRts18FgMA/a80cQ+n9xvFTAYDW47TfCwD7nfZ7ARC4034ATLbfA4D2IwjfA4DQna3HA4Dpx7DjVQLg1NOw41UBoPeLWo8VAMEL7R8FgP3C3m8BQOhi+0cAYH+A/SMAmHwC7O8FwNwfZH8vAEIPsr8HAL0/0P4eAIQeaP8vANgfbP83AHx4A44dRgAwdorO+y0ACD+p/ZwBoPUkfXxbALA/sf3sATD1JLefPQDsT24/ewAEnmz/FgDtZ4L9WwAEPsH+NwDsb78B0VUAMBkym68/AMBbMPGAj43YvPBL6yyoDvzI9oPCRs4w3lruUsi8x6HnPoeo9fT8V+89E801PgCYCxkxyc88/QAAAABJRU5ErkJggg==", targetHeight:0.14, previewSize:[1.0,0.47] },
+  { id:"dance-trophy", acc:"SCAN 022", name:"Dance Trophy", scan:true,
+    glb:"Dance%20Trophy.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADkAAABgCAYAAACnmdq6AAAB5klEQVR42u3cy23DMAwGYM8SoJdeudO/E3fiUO2hBQwjjmVZEp8HArnFX2RJFklne319bwpBv4FV37cpIeUvOCqSdkhZMaIaSGRAyiE4GhJvkBINKSeBKEjKgOQPSImClOhINCDJO1IaAp6R1IgUz0jcQJJXpNwIeETSTaRYR/6fEbH7zB1IHn3btl54z8WODlxEN1KcBWVASiEL6SeQARl+dUUhgyDpLhJR5mMho8zHT0jKgPQ2mnh6nrRy1Lo6gw49NMPoKE/NDCAD0gIUK5C8cM4dUzKXOSGNtOPwkVqRrSPt1XMFEtoLywqkicWlkM62DhUkZ0Ca2vRnIKnhgnoQ7AGJzj2UG+Y7NPfJT5Wlp/NtP7r0cl5pdt3ikgLJGZCokQzSQIgMSK7VtZCFNINEIYMgh1SKIyFRSKNIE72us5HIgOzJ5Llrz5boyCdJZzdIjowckVGHZeSoughbRNKEjhCyhpxd9CFt5IqqFmsjzRdgnyJXFmCXNEa8e23ITGfyCKSLTsinL6S56IRsQZKT/tZupLcu5f3INr1q6LWp/taClQGJQhaykIUs5CwkZUBqtHSqICND6SoxZeEc+fjksjJLd3yg5gUP71OSy/Rq/NORhsxDb8GINLo/Riewz36Q0/TID57mUarYnmhxAAAAAElFTkSuQmCC", targetHeight:0.3, previewSize:[0.6,1.0] },
+  { id:"dino-skull", acc:"SCAN 023", name:"Dino Skull", scan:true,
+    glb:"Dino%20Skull.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAwCAYAAADuFn/PAAABY0lEQVR42u2cQQ6DMAwEeUulXnrNn/Kn/IlH9VIkhFIRIPaaMAdLLb2UnWSdGJzp9f5MN428ibL6vPyeot9HhD+RKmLOv1iEnQ0iV74v0NIG5hAAtjdcKteiRq4MlLAAaqKWmwh9BszaAuUARhW6NYo3gPxwwWuRvAAgfodZgOh2uaE7gIKw/SEcWacjqoEdtYiPkIYQ9gAgoPHKCM/3i2YAeL6jFeH5YjvCdsQQSLrinID9BAKA/Qh2ytgPAJ6diKlyBskB+L9oU8YMEJclyAHikgQzIEgpghwgekrGDlhcksZ+xM+IAaABkAEQaCcMACEEAIhtiU1YEAAsRUXLUh7IBClHA0FcDcWK/IRPey9msSpyEH7v1cQZO7IVvvXlXCAYCX+kPwAIx9tZu7coJUD8bU+91JF/pqu9PMxKTDvmrxwvUAYd1a7nS/Q654FRHeCoAg8YpeK/rfGo01LSKAJZxxczBnX29SX9hwAAAABJRU5ErkJggg==", targetHeight:0.14, previewSize:[1.0,0.5] },
+  { id:"drumsticks", acc:"SCAN 024", name:"Drumsticks", scan:true,
+    glb:"Drumsticks.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAeCAYAAADTsBuJAAABHklEQVR42u2aSw7CMAxEcxYkNmx9J9/Jd+qhQIgFqkIam8TOZxazA7WaZ09bx+l2fySoueglPin7W5hlE2d0XEgA4D+zD6Pk838CAJ3pYjScS4YDQDmzrdXN1mvvHivSKkoAoI/Z3Pv+Vo0SMea2+z3vWN1hZq8AQFvh3CO3dwOg+dAZqrpnBVBb5UNX9iwAajNcVjE8CgCtHiUjAdAMqIqDKgCoM9k6M/lWAoC+E8GrhykAZLJaOhmO+MkAYCezf4l2BhBt/lLv9RYAVKhEDgK0DYwWB84ez4jz+SvhO0C3ESBOXcO12wgYRYzTTaGwZl0DieyopjG4w86OOL9AiAYaNtd8I/AMCWspHTbgVCBgcvtuUp1Pw8C4TnpH0BNgmLs8x48aGgAAAABJRU5ErkJggg==", targetHeight:0.035, previewSize:[1.0,0.08] },
+  { id:"fall-leaf", acc:"SCAN 025", name:"Fall Leaf", scan:true,
+    glb:"Fall%20Leaf.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABDCAYAAABjoACgAAACHUlEQVR42u2cQW4DMQhFe5aRusmWO3En7jSHaitFVVq1SWaC+R/7L1hnwjPfGIzftvfLm+ziqN9e0dl2dfiXxaftVxOAwQ7fHxgMgC3s9J0lAgypg8laHgcdTyVB3jgizjqecg+wRiAswfm0WRAziFed3gIAozRZouNvzdjTUCMAMcr5txaV//NspoEK2b3YYjSIVzXYmmo+jTxlZSA2QGoqZQe2UWcfgDJXe4BXfUk0jJAJSwK6Ext1Mc4SoiHIAdjWoBp65hDHvvLTYVRVJWdY9UMgVNZqbLKVn5IlIUrFDjjdVh7c6DtiMzn8ZTmapZpZucL9gWx6FwCdIdidXkQrAD6pDD1dTRUA8MYsAGAIaAD7QuYCIAlaCsBTlWEBAJ+IBQDcL1AGJAACoDIEsDQt/QdHgQCAMyHpP1iKBGDRk/BKACiLcasB+LdVqQ0YDGHFpjz6zumPi8crAjCC7/q+ojPzpMuZ3Ny34lJ19+nGEYej0h7BbNOOGQC88lDGMnLKViSLxN8z5oZMtfZ64h7lv+yv23OtXkuJjahVeOd7UmfF2J4cYLs8O3xakvG1E7YZr9NXzzsCqJIiPxGZvgoAJ5SiyJ6OZAZQmZYehRACgINgHQa1u5ar7YA8hgBgM6N9BQCIen0c+LbpATh5FAiAAMwpQyYA2ChQBADbli4AWBkyAbj/SuMji27O7wIg682iSGjSCMCAiIJ+zwcSeTDqShD0LQAAAABJRU5ErkJggg==", targetHeight:0.055, previewSize:[1.0,0.35] },
+  { id:"filed-iron-crocodile", acc:"SCAN 026", name:"Filed Iron Crocodile", scan:true,
+    glb:"Filed%20Iron%20Crocodile.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAABgCAYAAABWkoE3AAACPklEQVR42t2cwW3DMAxFM0uBXnrlTtyJO2WoNkAMuIJjU7JE/s+DisRSiD58kqJlyY+v7x/5a49q7fVH360c2Ks9q4JZNdW2D1pNte2DvMGkGtgWZ1YRzCqptv+ilVRrLzyrwLUXdAenlcD2qlHH29FFbeDKgLWqaSUwZU8knzqEPdbOOqnd8azTmJPIWWebHa0qGJVbjoBRJJNRMKuSFelcclQxeNXOOsWhmjCCHc1lNKpdDaBVzTOIUjXPIHWoZhe/hwTzpP79FLBvljU1eAdqBxyEq/YMHoES5BjzJhGoyqRnsLJArQR7VAWjUqw3xijAjCXN36k8tAMUPt1vCsiAitBgcmPShq88Rm9rUlxyhhFIl5xhRBBdcpYhOJecaQzKJWcaE6Rya7ZBGJdcYdQQEskKoxAuucqwZieSle5gmaqtBJNM1VanXc1SLWKyTFEtAixFtaiiNFy1KLBw1SLvkUKrkUgwjawho9ciwlSLBgtTLWNpbFQ17TmqkgHWq5qNuGvWErT3tqb9LsiuGPLkJvOJyNIlhEwwXVlmZT95XFZmZYMt22GXCSXO5QNhAut5QmroYNK4nqzcYZeRKOzgH52+wy4jrkYzpDBlxWUZEm0Dpc1SDQ1MZqmGuFFZZ1QjqPvmbycSVLDbiQT5fMot1ZDBblUk6OfAhisShtN7Q0Uyy9HE7omb6UBpV7wxgXmSCSWYZ34TVjB3vDGCuQpl1heRXMEp8+tjpCrYWbxZhXdQWaUYO5oG/t2A/gKJNVDq/bMBIwAAAABJRU5ErkJggg==", targetHeight:0.045, previewSize:[1.0,0.18] },
+  { id:"film-camera", acc:"SCAN 027", name:"Film Camera", scan:true,
+    glb:"Film%20Camera.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAzCAYAAABogg1hAAABOklEQVR42u2cSw7DIAxEOUulbrr1nbgTd+JQ6RKhRoTvUPEWo6wCyjzhOMTYvd4fV5B95SvkOjRijN65U9nseXOjLTE8duoOUEiucZHy+cOA57h7tvS+KgARTYNfBGAYNVWhBCBgkmY1EH7EqwEAGlkKgPgvXAVuUMqJ6kUIAgDvAQCoU1IAiMMQAMSrAAAAAAAAAAAAdkPFANiOAAAAMESwHQGATb6EAQCAswGQhgLgXACYLwZA/Bd/B1AVwWYcL2HCEADOLM4CwCZVEQAQ1wUBQFgbCgBxdTQAhIc0ACA+qgQAUejhlOQmpyUBsMkpSQAIzAeAKO4DYBPzcwBkQovNzwHwe3Kx+b8AAGGh+XcA+E3ZnudX9xd62sQo/HEK6Cca3t1cquWm2g5avsGEp125rMOI0vhLOmhdz0tadR94A+MAAAAASUVORK5CYII=", targetHeight:0.08, previewSize:[1.0,0.54] },
+  { id:"fluted-glass-with-cloth", acc:"SCAN 028", name:"Fluted Glass With Cloth", scan:true,
+    glb:"Fluted%20Glass%20With%20Cloth.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC0AAABgCAYAAACJ3PsoAAABx0lEQVR42u3bTVIEIQwF4Jxlqty4zZ1yp9yJQ6kLrbHtH6BDeM9hkaVTX1EhQZrI4+1dAsI2ISMj4kf8M8pOfOEVEX0E3uIh0FaB3YbORPeAQ+E9f1RuhmajLQDt2egSFGloD0RbBtoCwSloDQbfTpEZq/y82jYKXQaHM6Kba/esfL612gjg5tVGATdVFCRwNT6zxIU1n9HtOg1dQOJ/oxUIbbVoW+gXRCsb2ls2oqGnBjJa2Oq0MaKF8cDUfZ6GTY0ztCOWuiu0MaaHsKKdEa2MaGFEG1vJE8Y6bau5JKHp2rgxostCD7j2XVcIWXDEG9PLMzbq5eMeXPfQCoz+tUGR8/kwVRhS48/RFXkDHlYUlrRY6GloZURTbkS2FDGmbvjTFdmaC2VHFLazh7Kh/eg87QxglpXWM7QygNH/R6z+No4Cb7r3QEiTy/d5SJ8uqh/LonxzCX0g6zPqMMOrXn0QvVTvnsSYNRNwa+Zl1vTFrSGd7MGc1JGR6NxOQwsr2hnR2lDK7GI/pI72eecK2kz0N8CfVlQ7qs/UweDejbzQI8MZ0ZbdxqNX2hlzOuWUF50eu19jEdFa2U0VCV17foFD20lU/cYHXEuArTrSFDEAAAAASUVORK5CYII=", targetHeight:0.18, previewSize:[0.47,1.0] },
+  { id:"folding-fan", acc:"SCAN 029", name:"Folding Fan", scan:true,
+    glb:"Folding%20Fan.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAsCAYAAACaAr0vAAABPUlEQVR42u2cSw6DMAxEOQtSN936TrmT75RDFfUjVUAQQiTjzyxmW4l5eBzswjQ/npMzyaJyUuavx5PpuqheVPn+BgEMNH1Pag1GFuP3JASAMX5dEUIAn1ioQJWsAARsPBxC5ru+FUkpAKhB8yGVkKHRmoaQNe/NxBEj51ghAHg1f0gV0HxwP8h2zDRXBT0B1EASjwA0EABlBAXtBb2bcA0mdwCEAGw8iBU2YxujCGUzxg/jGEPgcbQQAH4fIDyO4jdiwirA74TTVwEBEAAjiD0gKQDlwxiPoemehL3f/SUCAC7pgQAibMmGATjzKtCZMfRPUVaUXQCsjb1anpH2wGYiSG4CFAWA2WFcK7KiQ/m/VpmdjSKO+kuEShHrAHrBswaxCcMzgFEQ7zzJbV4KzA4A+Q+QNwwahv28grwAQmgXPfere9sAAAAASUVORK5CYII=", targetHeight:0.14, previewSize:[1.0,0.46] },
+  { id:"gelly-roll-pen-and-3h-pencil", acc:"SCAN 030", name:"Gelly Roll Pen And 3H Pencil", scan:true,
+    glb:"Gelly%20Roll%20Pen%20And%203H%20Pencil.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADsAAABgCAYAAACjbAqHAAACJklEQVR42uXcS27FIAwFUNYSqZNOvSfvyXtiUa2qDtonhYeJ/x4wTXTC5RMIGdfH5whY4LvgnwIS1x1BsfOlUCfslMSCZFyUsCiBhZeLQmUsakTmYUGNKN9dmKpi72IDVbHRahc12q16pxAVi4HirI6FmxuQ03RRFTt+YVHirI69e6IecVbHrmqXKmLHonaxInYVZyssSaeLezPLOIvPok6iZNVZmWM942yO9Rx7xWdRT2Yz2nF2wa5uPCtiPXpnV6x1nFH64Uq9jUxD7LTCWvbOIbBWk40wWIsX/TBYqziHwVrEWfRVM9zwEBmrHedw2KE49k7J5GgvfZISdnpiV3EGpeEHPLEacUbJdmu1kk8VsdJxhuhY6TiHx0puTIXHSsZZbPjx2MIgr7efDPusabAScRYbfjx35Kgq9kmc02FXcS6JPY1zWuzJygZJjbUeH3Rxt1FmZixsrkDARq2Gx75rh3MTyW63np/ZckDpsdAJuxPn3ZLm9IdEnCELFqyiHOUcD3XCDot2GwmL2u022rE00oxyxNOValGOeOgQO2GfxBkyYkGj3UbFnsY5LfYkzqmx3DhTZiw3zumx3Dinx0InLCfOWAE7umGxExae9MjZsONJJ1UVC52wWAVLp1HOiMVO2OMoV8ZSFSyd9MpZsUfz5OrY2Q2LnbCUHctdm4LMWO6uH3bCzspYuv7/fvSndjNjud8xQ2YsVF033q1dqIwdF+O3wF8MuEbFiK839AAAAABJRU5ErkJggg==", targetHeight:0.032, previewSize:[1.0,0.17] },
+  { id:"gift-bag", acc:"SCAN 031", name:"Gift Bag", scan:true,
+    glb:"Gift%20Bag.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAtCAYAAABRXm6KAAABV0lEQVR42u2auw3DMAwFM0uANGm5E3fiThoqTQIksmzJ1odQdMUr3dzRTx/odn88b6RZ9CtF3wCtHfgQxRDQN/KGHA4iCKiH/KmUHOxw5S8AcrrDQ8MIAsomPXSKIaCux7v+BexcxkQRMH7q4yBg8NQX1RBT71xDTL1zDTH1zjUEeOcaArxzDQEeAVWL60zgkzU06+1kmDjTCfgH6Ls1xB4eAUuB39QQ4BGwFPhNDQF+UQErg/+pIcD7xUYKAPzO7SjgnWuIC7LJBUj0IFUB31+AAHq8AIA7CGABddoFWeLAoAVPrQFavv9P3gVJBF3YblafdDU3wHvwa18W6yJS9AKvpIDsG8ZC+Dbw2bf7NUKLpOrjau3IgIrSyuTOMkfnm+ppLxUgJ0+5dnK9IBkBdmKSDYjtBcS7oL17HeA3EiCeixAC0ocv4A8WUCqBxbajgKPtogKrT17ZzGeq5N2WZQAAAABJRU5ErkJggg==", targetHeight:0.12, previewSize:[1.0,0.47] },
+  { id:"gold-bracelets", acc:"SCAN 032", name:"Gold Bracelets", scan:true,
+    glb:"Gold%20Bracelets.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAzCAYAAABogg1hAAAB6klEQVR42u2cwW3DMAxFNUuBXnrlTtyJO3motkALBIYlUxRp0s4/8JIglv1f9CkyUtrH51crFvwTtPB5+rvGUcjBa5T5vJVE/xVnG8ReuC0g/q/9FgA0oleI0Nlincq0YAV3EH0U4gmi94YYboo735q7Cx4KovfGyk3xQwUPAeEN4J3DBAIAkkEAQOzqyQSAIJ5r0CwAgWghtqQCAPEvhgDrSYaAxJucnF/7MhAnITHj258MAd6fnA9gP7kBANk2dAYAdUHwimgEQFCcXQNAFAUDIFw4A8TpVzKEEgBNtFFlsEsBRZ0RQLP0sU8C4iYDgGVNAuAAAIAwAaAFAUCrowAAQDiphI9sqAVBwAppAODVsyP3hGI27JpxWeGZoO+6BzV9e7pVJFHmqsq2xxUA8OQN04OWxHQXAOw8FhtmmrfFSZUTMqy5Seex9hYlhvFXZ1OrDkACxhrNJk1L3iufcHUAEjTW5piPZm1z69VYFQ7oTW1mDTx5SZ7JtfOMVBEAO61yvJfFYvB6GoDlysdUK4UcCKo9Rju6XgMAW6uEFasfObkWA0Bsv2pkPXKHk/JVIchMUaVNvADgWzDywPdPq3iIu25LPfFV9QyEXQchnf4QAUBeE1HdQISY/gBu+X9BTwFAAJAHwdRG+QaBfkJH2SQmEAAAAABJRU5ErkJggg==", targetHeight:0.05, previewSize:[1.0,0.54] },
+  { id:"gold-crown", acc:"SCAN 033", name:"Gold Crown", scan:true,
+    glb:"Gold%20Crown.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABECAYAAAB+pTAYAAADvklEQVR42u2dS47bMAyGfRYD3XTLO/134p10qHYxAVzDFt9yk3BBDAbISBY/PiRS8Wz7r99bsdBfwY9sLf/KiknGQbiVfg8ABQrCCcBopd8DqLBS/ISgb1IqWXS4HeJzRaj4RovXejodAbyUPk6/ey2ADuN8k/JZCeClG3op7Mry2QHhOBYOP8+Tr1LI6rnGaf2Sl+CKHAUg8EXS5UlCHoU5gorHn+32ZgBwBQAXSoFxEXcKlgQFCXDltpeN6xpXAOiUB9ihJH4YAN2MXQWFhDVDE6bOZNipJJo8iASGipQ/CufVert4KNUOykHrJ8NDrlB+xBMsoVZM0paBIw/EN5DwkPK9c1vnmyXpTQLAiQAqrD+ifF4wH2m2qJKLaJWlXXSmB0TAU+JuR+NdQwOABAAIKgPJAGhh6EHAuzAzgOkhwfjgmofi5BzA/yEACH/LUj/AGzdJ4fLZRT84Ql91/IdgJOQFMJwWCa07JpUApC0wiua5W890bkmJMCpLasBw4n5c4wVIBMAJhy/SADhXRxHMA5YQlQ1gSwpBmzK8SfFf3RPmySTkBHBVj8k4E2C3l0EoCYAUIdwAMFkMO0PQ1YNSgmJgiM0UAO4JP5A8z7IonLpmFgBQ5gUuis24+DwnAuAbA2LJuKylXaldCeUBbDYXF1smOTxOCnNXeiHNmjwdntnDZ+wULBBo95UdLPOQYi24WJtq82J17ZkLU+Ak6rk/RLu/6KZtnpMSLiaG6gagiefkOKjAEPKioUfVlw3kl7vxtJVkFwAyNNy9vdKoYiwAOLC7uhtvVAGgmy2ltSi2BfIAJ8CW9udkXIe7m+hpcm/Gnq8XwEiqfnpCEO+2ug92Z/XVe9cl0gwZxqQfrf+TEYAnnJYBYOMlqyylaJraI2nXhYQQh91ZQfZeL6cgAM9WdCwA4O37unvPHgAUVIimbpIJQMolCMwhQUMUAAlH70wvmHXLsnPO1XOQc1xEyuyZnSDv9ZC7wwsSrj1qbikguMMKXbt5GoCmjEBJ480uIkfutX4sgJEU6o5AKXnMsQIAHobwztIAPgFAK7IBvK2g4iDWshBAe0BxGMoEwK3sNQC4sEzdAJRfQK6q2TQAwQtY8b2BVnohgNEAGsBXAtBczWsADwHQfiG7ASwA0LIgB7S0B7yNcAP4gGJcA3i4H9B5oPCFINWvBWjrTwTQYajgfRQN4EHrbwA1Qg3gTZRvBdB1noK3MK58T9tXbzezAJz/18BVWVojLHye30Tx4ZfOfsIbyxGQO+MpVfpR/gC/GyYex9UdIwAAAABJRU5ErkJggg==", targetHeight:0.13, previewSize:[1.0,0.71] },
+  { id:"gold-statue-figurine", acc:"SCAN 034", name:"Gold Statue Figurine", scan:true,
+    glb:"Gold%20Statue%20Figurine.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAABgCAYAAACAN1tSAAABhklEQVR42u3bvY3DMAwFYM1i4JpruRN34k4eKlckQXB2bEuixPdgFmwSIPhAkfpx5LL8/JbOkL/QZ4jD723CA7j+C0FC7gFfYQhIeULWg9Ao5BXcZ0xF1uJcszkK51qbrY2xzhzyoy89gMaAVAZkuT1SnZDCgDQP6MihduvyvQ9tALJr+GcCm5tpxArjPneOaBb3+oxAVtfmyI52y2YUsqo2I5GXhz0aqZnJmRN7DnfWZNZk52SuiFmMRGoiI3bnETvztfeMk8hbIRX9IDYLqb1IYUAWFqQyIAsLUhmQhQWpDMjCglTEZZESWRaw55PfwhgyqYlMJBiyJPJuSFtAHrPMbB4KpDAgh91VS2QikZDCgNQ7IpVhWaya0KM2GFXXxGY3TFNWEYCn0Nl12ASNePRXDUUY5lMoInADRajD0/97UOrwEIo4zJslFHGYd5HIWXwjlQFpmcmbII0mk+jdLZGX6S6v38grjny7vGRoQMT9pLYexF5vHNtsnNdbyXvHjithNQ8IHgnzJs8TiKwwAAAAAElFTkSuQmCC", targetHeight:0.18, previewSize:[0.43,1.0] },
+  { id:"green-apple", acc:"SCAN 035", name:"Green Apple", scan:true,
+    glb:"Green%20Apple.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABXCAYAAAD750AtAAAB+klEQVR42u2dQXLCMAxFOYtmumHrO3En34lDlWXLlAzUtp6SvIX38J/0FTuOdImv66Xguk1Yreh/+7XoH9B+CNYf6564+hOwwwNokNCfrtTsyRL9vtO1HMYq0fuORd+CUR7AEYX/q3aUA9BOIPySjFD88WxoJIAziz/FlhQfhqD4MATFhyEoPgxB8WEIbrJgCIq/frVRAFrPwixQfDgLtB44C4z+vPUxAKM/4fR0C4CiJWSB9gNnwda1EAVLKMb6P2xD+j9sQ9oPbENGP2xDPv3ARxPaD1wHtJ9CALQfoA5oP4UAKApgQ9pPEQAePUA2ZPQXAGDxFYAAFAMEYAEGn4TMAAEIQAACEIBigADcCYPvhz0JLZABAhCAACzEAjjn9RRfSRY4jBNAEQCeioLvhK0DBQC4Iwbuh3o1sdDFLOtAgcu51gEYgDYEf6BhFhT4RsynocTGHX6mWvQ7YbMgIfrDZh1s9IftatjoDxs2sdEftixjoz/ebNrnvmDic3/8s22lQk7Y9Y4A0IoWRH/YOZcpvDHQvFthJxTesHt6DfHD+QGM78eECRrWgwHfj0kzZNwfDIofTlFixQ/niOV7fiycpNd92nGW5C6iPhZPU+16PT9PuB1Q+CVzhR3m/NpiUsadZ48zH4nAZ1HSxo4fAcCr2fK3zGiruL4BzcGdlzfJ5ukAAAAASUVORK5CYII=", targetHeight:0.073, previewSize:[1.0,0.91] },
+  { id:"hand", acc:"SCAN 036", name:"hand", scan:true,
+    glb:"hand.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABaCAYAAABHeVPzAAAC8ElEQVR42u1dMZLDMAj0WzJzzbX8iT/xpzzqUiRzvhtPItuwgLWFilSRd9EiCQTL7et7mXDIY+hzSOZcZgTeHuO+MZQE5AD/fwgJ8B2jwK+HkYDzQw8AD18Ns8vN6GoQEoAHHuKkZ9b5EquBOp+8GjrLzT15TEuAFQB/SgKkCPDTESCFrN79jEDgkx0xdzYkoB3wlyOgG/CujjgT9M7A77k1ffkyzSagulP1JmHrew1NgFzE0kd9wsjK/nOfRF1PXjXU9GQSKC3JskVHmryNpaYXliDKDOAkTYtPPkVXDnhMtw2lg02IJVSNNk0hP2sCzPEoLtzO7icg405cScA+Arzz6bkCngTIG08d9YBB6AN+CdAN0GdKLylFwELwsbHktRbT8hPyidYrQAk+PpC/vnSLeoTAe6UPBDAsmRjAp9wkJ3NdNXW8hQP2JIBWfzCTjlqfnMDFTLfkZF5KTkMCaPWOmdQEvxEBBD8gcEW9L04AwQ9+UUnJSX7KRKtPfsZEq09+Tel5pfCKJ5PEHS/qPax/q4YOSRiMs69/eBYvkmYavc55EpT8nJGgkfhxZ21WhPVvZUd7leyyrrsSRwOy24GX8nrUmTS5ot5TD1Sj5WfPOWAU/PtFwPcgwKVWxGiukHTeCgbJKKxYh10Q/AUhPx4hyftFwV9Q/7skTbA6+BD9P0OAXczhehKg0QSY08lTgoj1Kj0PWXlozZcqu49AAkJKlnlYvVRyfkHzMG8CBCwJVgT8BaH/IwQgSzsKyvEFEuBaNVHBjjDb6Z79dqtCAPLYH9VsR1ES6DmJo90ltBj4R789pHBrtAOUguAfIUCiCJBAIKTAXt+DgFPGcOYdQBb4qE53kB3Y0fqgZ0Gw4uAvqDl16gGD7noKkcMupeozWs4qYl4dmvBYAvij823VP8AaWf+IDLXroNEN/E/FrFq1sUKdqhHzd5XEitpvhYC/RENnbSQ5UxMwHfhVJMhmBB7thAUYySIBt/f9CJTA/44fjRSUUnQh8PEAAAAASUVORK5CYII=", targetHeight:0.05, previewSize:[0.92,0.25] },
+  { id:"happy-birthday-figurine", acc:"SCAN 037", name:"Happy Birthday Figurine", scan:true,
+    glb:"Happy%20Birthday%20Figurine.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAtCAYAAABRXm6KAAABf0lEQVR42u2bQRLDIAhFPUtmuumWO3En7pRDNZ3potNJGmMEBP/iL5PU9ymiaFkezwLdEm+STdTyPAC2iT7Q1x0xDNCN9rVSBAP0o/1MDAPaoXMj9F8JDLCHXp2SkNN1oZ+agEi3F81oADtDPzQB1YuzCQDvJ8lmQBTw3yoA75yGMmyCrYHF2fdjYADAxzcgI/jhDciQ38OUoTQJ8GEWYpw8rQy5FUETRnhVfwDgHSZeCwMA3mk7OiJ4ywJANBsyHCwPk8NvZw0DIkY9OQVP954wR58EDcchvQ2IOsnujcXL+DIbfHI0oMu5oMjlpfwZk9e3y1X4azL4Vv8AvmsABwbPAwQXtRoQLeXUArcMsqazoRlq+9Y1jWXqK1kqHOq4ohcr+L8GULLS0tOE6jQYva6XZbxe9KWAiF7hjHQooGnyP0s93EEavV8r+Eft1KMx3rol2eWFBiWfF3wVeZ+GUJvcYIDTtU8YoFPySUb4Ix1Plxnhj3Y/YO/yXGr4b70AAobOQ8HipjAAAAAASUVORK5CYII=", targetHeight:0.05, previewSize:[1.0,0.48] },
+  { id:"headless-cat-skeleton", acc:"SCAN 038", name:"Headless Cat Skeleton", scan:true,
+    glb:"Headless%20Cat%20Skeleton.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFQAAABgCAYAAACDgFV6AAADDElEQVR42u2cS24jMQxEcxYBs8mWd+KdeKc+VGYAe9BoNNL6FCVSrgVXQeL4uaiiSLa/yp/vr4HQwd/fLkZ+2V5BkACg/0Aef0MIcRwoYQKBvmEy1QFAlTBxQKlMINA3TJ6bAKBCmDigVCYQ6FmZvA0BgB40IRxQpjoQKE0IDJSpDgTKVAcCFaoTC/SsToIBAGXNCQRKZwcDVaY7gaYASnenQgn044CybGLZxML+o4DS6UFAlWmPb99RpWCgSqhYoGe3Z+qDRiBGlfoN6VhGOYyReR0FLzp4p768skB2BypOUOV0jNwNBjW7If72w8PhPD0a4q5pI9HP9dpVRpRSD1DIKdLuh/bWqG9VGRBoWNNs3WDuUevhHBrpmanWBxZa1WoTgF7hSgagNYDs5g0diyLVg19SoTxboM5r1mgWoC1gV4dmAnp18YhAp5sV+hoZVakpgfa6uk38UNIB7YE6U+mSEWgrVG2se0MblXcK6CmsUTnmaFSSFWjLrWv2TUt3AdraybJMJdXKRoI0qCaN86/uzmjleSpZrqkReogRoB47AW1JfyXQcaM6twS9ewa6E9CafuuMUkp3AiqVaWlRlRpxFNvyRtXxPNVdgNak/Sz33wKodrxJKUG6U9kUqgXfj4Wep9nOUCk+Te6nO3/1eDoTUCu+kwOIUrOUTdb5t6xMXqLIYEjmXNv2zr/SApUOaNeuvH4qUOuEuWKHKl1zRBeZz9BcKrI6Ry8AM6BeBRG2H2oO6rTLFLZlCdge9mT/H1FR1akA97YOQ9QHY3x8zajOjirgp1+PoxbyqGaKTRaCRoSp4FtR2nVG1JVQC771ZzsD1eI7KJOVUCPOjbTEarKkaDDrBHdeAjXLMM4DquwGVCbVkDJzoznyHN4yQo0+mLNsH16GaadlqjCyrOHMhDp0DGTabUI6M7pTFXqMLGXOs0Y1DWq7rFLa0wcb9bs7ahT0HuvKpZc56ys7NBPQ0XmRTgB6mzGRgWrxX/aCT0B3B6rOQDVTyo8CtYbXsYb1cMloSneDs5ZY9j//ADnIAhnN/uVhAAAAAElFTkSuQmCC", targetHeight:0.3, previewSize:[0.88,1.0] },
+  { id:"hello-kitty-blue-tweed", acc:"SCAN 039", name:"Hello Kitty Blue Tweed", scan:true,
+    glb:"Hello%20Kitty%20Blue%20Tweed.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEoAAABgCAYAAAC65+QhAAACV0lEQVR42u2dQY7DIAxFc5ZKs5mt7+Q7+U4cajpSK6EMTE3AEOy/8KKVmoon+/NxCDkeX9/H5OBnyDNowX9fjtl/+AsoZUEA9RlSemUXQGVBBUjvAKgsEkBdK7ntym91Nm0j6ncBlQBKD4oVEwKvKt87gaqVIHf+fikoPom0vL7rHWg+WFJMBNNgjfRDOTRqmPUsglaCogUDvhqyCtROkEwE3kKQ7xRTQfHGoHgmKNkYVJoJKm0eNAMUOQDFM0AxQMUBJTNAJSfBlqDYEagEUJOyKhKoZAWKHIIiiLlx+UUDJQBlrFMRDOcQnYoIilF6huX3nzUQgPoLyjuYoRkFUA2lFwUUI6MMQVEgQF2gGKD0pScApdcoAqg2w8mwB23OHKACdzhNQHktQ3lg78G6NgtABS49k1awQJ/qoAhtYB2o0gW9NPbe++G59SZDKZsokLeiq6A0qRkSVgmA953ClwS+NPBRDyy6sgw9oI6IoAgZ1X5zoZRlUhB6ieStamIuBcE7Cx9HWtKUNOeoTJ+SfaboPkpOmVIrN4m2nPlkJjm6f/q0KK5dyGNbWDTZ1frAtfe7M9XjmgBKKfIApbQNR9AlS3NmXTn3QCLC6jlJI9Q+hd5D/QAKoMaBCjX7WRzu5/L2FspOuRa0OuDPXUMP2aR05wBl5MwjrvkIoBpEHdZAqVUwm8oZEBllCIoBCqBQeitAhXwaC90DpelE487YR0XKLBoBynt2SW8/KgowsgLlCRiN6HDuZCPypxU00b1J4y6Cfx6Yu1cySUcmhHsbWq5hTam/On4Ana23KT/smyoAAAAASUVORK5CYII=", targetHeight:0.22, previewSize:[0.77,1.0] },
+  { id:"hello-kitty-red-cross", acc:"SCAN 040", name:"Hello Kitty Red Cross", scan:true,
+    glb:"Hello%20Kitty%20Red%20Cross.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFMAAABgCAYAAABhXE4DAAACPUlEQVR42u2dS27EIBAF5yyRssmWO3En7uRDjaLE0mgkf8ZUAzK16LVN6fXH0G0eX98/j5tafrMU/cw7QvyFtuxYFiYDMhTqrCBXK6T7Rywo/7/k1svnAFVcAfn6TkPBTBULqVVGqQCJujwBkVhM6ghyta4wE7iQT4EmGCSizlFAnl1MDoCIqXMUkFsw14S2NLLcGmbUQl4zfWkIsBvM1GmRray0gnl3kNVxcwT3Hs1SNMwyEcwcCTNNBLLK1VsXxrdORHvF8TK5JQJmEeQ1oIIE3V3XBpPRzBk7DKbuDcIUGlDEGyvBJCRM0NWFCbq6MIU5pqtbY8IwLY1gmLo6sOnh5ySYhNwxCoKpOkGYqhOKmTMe6YZlc9UZBNPYCcLU1WGYFvEXNzqECR352qgFbw4LEzwDsvMN6uo4asb3MA1sKVSVwuzTVnhm7sYMDsFMKpNtwzZugjDN6ienj4UJur4zQKBKnQMCPzMd9QPdvtdfB26Z8R1EBYGOMmt+CxNmR5jJ2MnBtJAPgKlKYZjGUWGOC9PaE4RpzBTmmDCFCCszW3f+bcmN8ndVYQq0btfIpLRzzh71s/kpjzCECXZ/RMTMMqMqaZgzxsrLB2qCPGhIsBQCe5BUJNjMZaIBu+KECLYXGh/B5ldhNpidNOGAs5OqEx73U50fDgq4kdFodlJlwuN+M8fMj+93U5WVrl0DUzVatB8C7HJVYpoxsURm8xa37EUqMOw2afJK2S1b3jo/ztqZa7bPWPhV3Ks9ARkl6uejrfwAAAAAAElFTkSuQmCC", targetHeight:0.22, previewSize:[0.87,1.0] },
+  { id:"hello-kitty-red-outfit-plushy", acc:"SCAN 041", name:"Hello Kitty Red Outfit Plushy", scan:true,
+    glb:"Hello%20Kitty%20Red%20Outfit%20Plushy.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFIAAABgCAYAAACOniU9AAACQElEQVR42u2du23FMAxFPUuANGm5k3biTh4qaQIYRhxb1tWXp2D9pPP4EynK28fn1zaxpJNYr7WUbMB/ZD9Iagzt/Pu/4g3WUgwyXSz+uIm3i7ETqF0g3kpLczbpDxdvmRq2N5DqQJ9CzF204g+pIdYLpIm0IXWEp3Q/r0H6QACGhlkSWID5EOQeQLw2SAsCUgYzOkQZzEgB5k6SEmQKCrE4z4wYYO6kGGQC4nsTRxtFJo42iqI42ijSyqh5o1wrMWuRVgJSFMEBKcorASkyb4KNyLyjFypk0Tty6UzqJymfifwk1R+RnwRkBZCkQQV+EpCABOSSfpJgA8ixQZKUi0CilUKQnLtFIDFxIcjj5XigFoK8AgtI0ZwNpTRAtjkiqoaWAAnI932bt6NuBBrRUCcgAVm/i4ifFPS1ASm6aQFIwd0f/KToNtpbcfyjBmTCrDUgV9fK7DvkJWJoowbkqiaePf2lmqD3qCatBmmRISpBrgJzGwHk7DBtJJCzwuz2yNxK0dxGBzlDG1f2xFfrdxZtoFSp2QNKtYFO/arKKCBHgLkMyA2Qa4D0mYPNiPmmEWwGf2SuhTgnm/tnrZ/Icon57En1MBGcijggq8C01qa9ei/bAKnX0lTrWl/0Kdo/XQAgRS4AkKIclFtoIpiA7ASSyVmRaeMfRRoJyIuUCJD4yLGKHURtUQ0TkKKSGyebji8IbJFNWA0yQtDJqksqGl9+sYin33pdou3Qo5/du7vo//z+tFdWcqF75uabfS76Gwo7oGYFjTYqAAAAAElFTkSuQmCC", targetHeight:0.2, previewSize:[0.85,1.0] },
+  { id:"hourglass", acc:"SCAN 042", name:"Hourglass", scan:true,
+    glb:"Hourglass.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABgCAYAAACtxXToAAACg0lEQVR42u3cS27EIAwGYM4SqZtufSffyXfiUN10EUUzPH87GLNAqmYqJnxJAMeEdP38JoXCDYVu/0+3z+XD92oFVRHdDj6DSwnkCZf//zYB0Gz0bIED0OPyzYuXaQAPjVQBIOcNn+oDdmh8Hh0Fdmm8jALkTQqPAPABOAAHIDTAPXh5dopcCXi2GQafJTxAS2SVD8CahZDBkBSiw+1igW/3t7do8QBEB4B0glQR3R6gNhKEAOADEBwgFSql6ADpAKyZEDEF4AgAXKk0DAA5CopUALiSN7RuWCkxy9YAFgjU8duiAdBSKb0Y3ZFmerynUvTQ2HM2ZeSpEBoAjdDzeItG+oEeADZG6E50agEMrb0BIPAAgPTita74mj0g9fF89Fi1AWYQZgCyBsDoQSVDAIoOkHpHECsAfgGAL+A6QSRAbXHlbJ+jCkAgACo0fmkABt0CKRpA+jDFdQXAYACpzP8RAFkDwGIolAkA1gKgF4ZCxNSbPAPkiVlgM+LIJbwaQGleoQJgHRRRZ6OXBHgriSJIgNHe+e3cAQyg5wnxSokTOEBWDoO3AZDIACvlDBkFQB0zLNkRoHUoXC1jbA6w4sIJU4C8M0BtLrDqshlCA3hbOcbI1+c9rh00AVh59ahoAJCTdYPFfmAmrmcn93/xNkCloMUBQNYC8NJ4OMAWr9ZGAxAEgPcNF8IDcHSAfABuk6KoAPkA/PcFlnm+Ja+C6AB8AA5AbACKPArQaCdI0SdC4mysp8dJE0RucPWQl6/v+6ISIju8xT5iOwBMb8DsFQC267RVHyBX23bb387o9KWOSox82spa5cAQL0VqAEwtTAYgwJFnK+h+UXG1gtpKn7wC/AE2DDz06hyoqgAAAABJRU5ErkJggg==", targetHeight:0.18, previewSize:[0.66,1.0] },
+  { id:"iphone", acc:"SCAN 043", name:"iPhone", scan:true,
+    glb:"iPhone.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAA+CAYAAADUHB6/AAABcElEQVR42u3cMQ4CIRCF4T2LiY0td+JO3GkPpYWFrhAQAm+Av3idMS4fDLouc9zujzOS8Ip/5yD9ciQAQBkIEP5ASKE4BrMewDcAxOJZKVoAYL7jLmPgVAC5fcVHPriPZLZyl7p2EwC1mWXww4oAYZKyEwpK8rQr4Oy8l7iC0vf5mlA7kShBbbO4+TooQeWrAYABpad2Q62+lpUBUl9j/41rqPNLAsR+2F0zzTXMDLBCALAAEBgIVgAABAAACAAAkLE3FQEAAAAAhDcV+SVsAIDB0MSxAgz8rcoeAMC+9R8AAPYuPwAAsHf5AQCAvcsPAADsXX4AEN3/AcDQY/UACGc/AAae6AZAfKAEAFHpAcDIYRIAxIcJARCVHgCMnOQEQHyOGQDxMVoAxKf4ARBsvAD02XSr+hgBIBp4AIz0qwBg4GwHwGB3FgB+Z/nQ5oDXti4rzt5cKxp539BYch/c0kyduh9pzzfP4ZU2TFq6sesTxh8kY0hbLe4AAAAASUVORK5CYII=", targetHeight:0.1, previewSize:[1.0,0.64] },
+  { id:"kids-cowboy-boot", acc:"SCAN 044", name:"Kids Cowboy Boot", scan:true,
+    glb:"Kids%20Cowboy%20Boot.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABgCAYAAACKa/UAAAAB3klEQVR42u3dTU4DMQyG4TnLSGzY+k65k+/EoQCJSlCByEz+/DnvwstW1aP8OGkSH+fL69E57CNKRRwZYsSXfuK8VQSAT63OK+Ee4V/YtjPgHbi/MG03QOsA9xxlF8AyAE8S8s6HfDDe926dDnAWnszYuHK8uxKmDOiL8UIjzkhRUo+LUbusDKIaXrg0Z3Z+1zPCAboQXphWqNJlQ7fAAuCegAYgLRBAADulMQBuBujRAB3ANsAC4F6ABUAAAQSwI6AB2L4fCCCAAAK4M2ABEEAAAQQQQAAXASot58IeLgIQQE5nSZ8PLEwgAAKoDKiQylhkwIMZGEAAAdzoFqfaLGzRAbmhlLgFylw2dFpfG2Bh8gCQ25rKgAdjYDtgYQWSD7AACCDJtOokIrWhyq50wkRa4tEJNUA/2VDVR1QHXI6o/PBOCMQsgMsQ1bvv8tVKNsDpOWJGwKmIWca/ZYiZAacgZgccjrgD4GN2HvJu/y6Av4Eas3DfJLymBorRAju/rq56UynMspEu3DiOAtiICGBnQAfl2jiYaT8wxCRCN764NFQ5oRoq98vwx3qYHe7oVWzCr5MVC7KEKn6lVhIoXNWwO9Va/WJ3+C/8XLPrEqI0ZNWWT6eoLbs7+nf8iHfqV4ZmnhzjoQAAAABJRU5ErkJggg==", targetHeight:0.17, previewSize:[0.83,1.0] },
+  { id:"kitch-flower-sculpture", acc:"SCAN 045", name:"Kitch Flower Sculpture", scan:true,
+    glb:"Kitch%20Flower%20Sculpture.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADQAAABgCAYAAABSZ1EKAAACwElEQVR42u2cUY7EIAiGPUuTfdlX7sSduJOH2skmmzgda0FAxe0Db632K4I/1Jl0fH2nxQxPJrp/FQh4Gb0sVwwY0OgBBMXgILjvCuTP8DRH7RryAKpNAkqY0kPAuCZ5L5cWGNyAlPcRB8YKKDMMhTDAvBY9kkIWLJsyqDnehBsPumQ5ztLhvAQSjIveaVsyOTJgUBiPb0BlLqdWju+EosocrSVJUq+cgYCZPok5aO6wlleQ+TI/lhwJHqC1eWInFBek5YAk3VOuJr5bUhKrxQkwxgZOUqgNUsYaGXnj6gWJw0CqgqkymAdUdyxrhSgNeni24LWuY6wBYVY9hMbZDXqfxcsb3IA2LxatC7ukEZarAN15chjMDCB0ns8dqKbZwgIN9443kHpPqTRUcCUgLUyeCYRGme2s/kELBBPjB3u8zFk21AGWlUDUqGxVQNRRgidFGU2MUl0FhJ39Bak6QEVJLk4KPRNJ3i635DDbh+iQNzW47WCyross271lArlT2ND5osyAwLikllzvJn1GN0NghJbDASA4WpyCg7fISo17frlzbYaM6vpIAMPVQ7Ab0F0SCQmU/hMQHrJm5vmTDUUBAs1+tRoQaSWRtvXL2Uu4D2WS8qUPLz3+khh6DS01nrV2q4FZyqOhBd7Vl7dhMJIYwsGlQ3cZsWL5kHuPZ2rSNq1WNljsQzi7mPPaWMvgrx14Cgek8eQD9AA9QPps+AA9QAM7P3klpcCpoXoVOq6iFDzFqusBwBlHM9kH0WcpbZcaKSJMEyoqjElfLi9oIXsKD9ADtAPQikmBdgNS70O4+nKLvrGqgGinGKJFM1wVKjJMVdNFh2H/Wh8DwbB+JZkDGl0BYVCgXy9Fj50PL+0GlHdbcnmXhNAEepbc6kBptywX2UtbaLm3wxszDp1LP6vgIfg7Ao9vQhIT/1/Cnf0AuxjwoDkcGeMAAAAASUVORK5CYII=", targetHeight:0.15, previewSize:[0.52,1.0] },
+  { id:"leafeon-keychain-plushy", acc:"SCAN 046", name:"Leafeon Keychain Plushy", scan:true,
+    glb:"Leafeon%20Keychain%20Plushy.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEMAAABgCAYAAABG8s/rAAACV0lEQVR42u3cXW7DIAwAYM5SaS979Z18J9+JQ22TGq2KCCGAwX8PaFO3td1XGzuEJL2+vtN7wO/A99fkcRwI+TTQKwYWMFyC1DCyt5Q5vskB8o+BNyCuMP4GVTDIGwbcRId5lPMD5Bnk/EBLdGQvGK3RMdKDHJ0uSutlrn5AkzCgoVIdqbeyhGOpdaj9wWiqtKbcyp4Gaq/LhdEDwX0YcBftwIVBAxizKxa0vp+WnHqKAYMQPSA44QPII58sDkDOmkOmvlZviqzCwJGwf4o+EwMnQ5TSERie/7a0tuY0F8AVOhvEKMaqQQzpV5yPVkxMsyKDuKuUFgxYUZ04GydpA3sP1KRFR2BIwkiBYXfeGMYAQxgwimFp7kgzMCxAUGA8XDmziNG9uDxj7VDVJDmKoQFkyqmGnvMMaucE6xhTz7Nox8DA2BwZartKT5GRIjI2Y5DW4w0vaZICQwAGWO4vnmKkwJAbHWk3hqSqIgJDCogIDLA6X/Rg5MCQ1WvAbgzzlaQVA6x3niOnCmhj2uBODKp8MtkTRu16V7CWIk+3MZGAyrIFA25KmonFnN6Lbz4nTbA4X1xh4MUbMdts1TBK4UmB4WBBp4YhfctSYKxKFW27dJZ1oBgY+rY4br9lhDuMHBiBERhWMCAwIjKq/Qa+Jt9+z8qGebd9BtsKmParjojzQI28Qmhb3Nmyc8dtedV6tWJgcHehmi/bhMBYWE3AY+dpITLYMcxd3+4pMjCargWRATFn6L0lBFtp1dZfsHegn/f2XfEP4cOxZX9G6eaFrb9XG+LvLv0DVlse8/c3qKAAAAAASUVORK5CYII=", targetHeight:0.12, previewSize:[0.71,1.0] },
+  { id:"logi-mx-master-mouse", acc:"SCAN 047", name:"Logi-MX-Master-Mouse", scan:true,
+    glb:"Logi-MX-Master-Mouse.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAlCAYAAAC9DeznAAABAElEQVR42u2bsQ3DMAwENUuANG61k3bSTh7KTZJOUAyLfpK+4rsgAf74L9qOy+u9FcdqA5Us8mz8PlH/fK4CYJ3p/Q/jRwoJI8q0n1WPUlWqH65Gxo+SAYBFNXM1FfWJAJSmu4cRrdvTVZRVv/cg5ssTsfoLoxkvB7Fy6vdEapEA9GTm3wqCqRfXElMvBvGEDcd1LVE54jRQOddBmAPA/LmqFQDMN04D5ovTgPniNLBmitPAmimGgPniSqLzxRAiPblKeQUNAPG5AAAxBACIIbABiW9tfw8DzBAmgDVUuJZG+xNVykMYABoVADh4rnzmtaCZOEcWAfD8blhLMiA/AAdCkqx3kRozOQAAAABJRU5ErkJggg==", targetHeight:0.05, previewSize:[0.75,0.32] },
+  { id:"macbeth-book-munich", acc:"SCAN 048", name:"Macbeth Book Munich", scan:true,
+    glb:"Macbeth%20Book%20Munich.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEEAAABgCAYAAABCBx/WAAABW0lEQVR42u3dSw7CMAxF0aylEhOm3pP3lD1lUSABUokUN/RH23cHb1LBwCcqcT8yabjd00Viz3gQa333yEW1iikz43siTK1IfqfsnJ8RvCPlZMkRgp2woLlpIjgIIIAAAgi6CA4CCDFCAgEEOYQMQmObBAGEb4QMgnjrrIjgIIAAAgg9CAkE8esHRYQCAgggdCFkELR6BQOh6hVAAAEEEKJ3lkBQbZhAAAEEEECYQHAQRBsmEEAAoYlgIIg+hFFGKCCAAEIXgoMAAgggKD+TVEdwEAKEBAIImleS0fwEmW0SBBBAAAGEqnWOxgTJ9ArRvCQQQAABBBCqZBCEegUQQJhGMBCEdggQQHjdZ1RHCG+0XqVhGk8Iro/b0Dmy2A9e3Dizxyz3fOjfxa1S6FIE2/ic3Ky4NRHWhMhDx2z1oyIs+aH0I6z2mgj1rPZoxW04yT8CbDHA/jTFf/IAM4cIboNFIF0AAAAASUVORK5CYII=", targetHeight:0.22, previewSize:[0.68,1.0] },
+  { id:"miffy-plushy", acc:"SCAN 049", name:"Miffy Plushy", scan:true,
+    glb:"Miffy%20Plushy.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADcAAABgCAYAAAC5UOoJAAACDklEQVR42u2cTW7EIAyFcxakbrr1nXwn7sSh2koTKZrmB4MBP48X1mxCxBd7bHgm2dLX96Zg9Gv8+pWOOdqmab03+JtQObEn0Hwxrggf0DC4uwneTbR13DQ4rpjgblKw8rpuGVwRGB/+Y5JxtAKOhZPMQq+9PxTTcKUBDAquBJxyUhmdTHot4LTgOOACzl62DLiAC7iAC7hRcD3jAk4LjibBLZMZZkgMjAC3TzR7hVuSKQNuocQwVdqjyXu5bu3SMlh3SdDsC5gDtCgtqIWnNbVLdTmG4LXm8ETxWlN4onityXtIXhN7DxEu98KxYbhq76HCZc9wxTsceYbjgAu4gAu4gBtZ58gz3OZ5+WU9NLkXjpBDskZmyB73c5a9R8mZbqmuoVgMz2GNkJzAVOcZPfFl/YLWV1sg2lgzXpqAOGRz7HayxTDsgVtdAqRveW0Wz3zVhiwlRy0s8cEA5M3qIyTKYrkpEaHtvkW1EWXn3QToIRQvzVs4/oPjgLOTDV3C8dvL8491ryahcLIrMZx9JYCu6tzZRZzA9ErJwtlamXB5sE3sPUS46mPCiKJstb6Cvp+7lSQ8wF160Atc8Q7HnuGKl1LwcXCisCSvCQVNdsg1cKiSAz/BIWspVSsUxHAUyelXiWS/UZ448ePmWe1g21kRJ8UQzlfSgKbVtompM6sOhdBuG5+FcU6DP+kotR+TRWZpTyOUlwAAAABJRU5ErkJggg==", targetHeight:0.24, previewSize:[0.58,1.0] },
+  { id:"mini-gold-statue", acc:"SCAN 050", name:"Mini Gold Statue", scan:true,
+    glb:"Mini%20Gold%20Statue.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAABgCAYAAACAN1tSAAABbUlEQVR42u3bQRLCIAwFUM7SGTduc6fcKXfiULpwnI5aDWmARP4iG1dPIAnQtmyXa3EKugc/oniGJ7DuQh6/hULWg6AoSPmClCjI+iOA1CSLREG+lhUtzi15WkuLJbg3koFcCVmjI8kJeRpqbXeWMG86RoziaexooKkTjZjmLsg6KNiKpIFIyYBUbz5mTrd6bUZAMpCjphzIf0MyRnKV7A5fzDkDMkXv/t/9JJBA4rRoRDKQhqcSs24weHO4C0qB5AzIkgVJGZA9a6YrsmRBSsRiPirT3R+AAumFZCBXQhYgsSaDIQlrEkggbUjJgPQsQ5IByRnW5LpIWrV3szey17FW9SLTTKD6oVME4E/ojEuBZuiMG7VmaDTgR+jsdajq7RGBb9DZiaKa9tkviKjaZ+RRfLbPKNn8NaKPIpBAAtkLKQH+hOy7jcs3hs4HOnltizQA2dKCxfsz1dbgM1u1CEjaTtxg9IDKLjkPz+E3nKPQsMXlTogAAAAASUVORK5CYII=", targetHeight:0.18, previewSize:[0.43,1.0] },
+  { id:"moon-character-figurine", acc:"SCAN 051", name:"Moon Character Figurine", scan:true,
+    glb:"Moon%20Character%20Figurine.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADcAAABgCAYAAAC5UOoJAAAB8UlEQVR42u3cTW7EIAwFYM6C1E23vpPv5DtxqEpVKmUySWMbmvKeWLBrNfONIfzYpNSPzwLSZGvu/ylAuLY1OpztcMqEkx0sFD1EWNsiCY27grm7JyrspwkiTp24hohrgWbMkbvsnqO/0L7JwLktFb0nfuUstPVG78muY5HVRQKno3CW+PBINO2/cNoJO/tS+3Ha88N149rErQunk+OUOXLUOOvByeS4lsUhwNI4A8FJFIcStZeHClvUwjikqIVxBoazCK4BNhdOF27ScbdwqF2T9YHyvVJh2MNddk3GFUoYhwjUp0+9psYhjT9j3ImnI1cWbuHmmMRRcYUVp5XwOP3lBIwRFzpmgIzaFU6Qtzl3J84GCrO7/JywwM5wNLAjTplg6Ljb2hZUnKtoB3HMuauRoKsVMsWkM89zpQ6oTqfGKXqXvFs4GzNuNuBwnDDjZhp/C4eKk7/AGeIch/ZAGY5TxAXzmufYVygLh7YrmBWnzDgbhRP0DSti4kMZN6vhromaQZVKdoYy7BI8QhqL7miv+4Y/Us4gjKPJ9NDc/vDgEPPhLhxVPvyIQ61iuL3hr+CwyzoUFthpBZGQ4d5qv4wRyPRA+RXHBBS2wjb3VWoBRUpNpLA0gbXqey+RHP7GkmNsyGt6pI5/mVL05U3m+dwvUqojh4tUEg0AAAAASUVORK5CYII=", targetHeight:0.12, previewSize:[0.57,1.0] },
+  { id:"multicolor-squash", acc:"SCAN 052", name:"Multicolor Squash", scan:true,
+    glb:"Multicolor%20Squash.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEsAAABgCAYAAABVJY8fAAAB5klEQVR42u3dQW7EIAyF4ZylUjfd+k7ciTtxqLbSVBpFgfIIJCb8C6vLST7ZBpJAt4/Pr+3isJ8Ir7/bTHH1D/4ipVcEsMqRwGrDSmCVIx6ARbDyzT1lIoBVn2Hus+zOHw+zgd19AZbJsgBW/SiZPE5avVxImKEcvVyIzTBCesdyVY6ey9BdOXpu8PtyNLDKWZWDew97MtbfTUYRqQXTLZZdAHEG0DxgmTOYNGqxPmKp4j1ia5b1fmowU9hoLHsAUvMcbmUoGWy10jvV+IESetjK5SeXY4912zLZ1Xvd9ujsIquE7CKrhJGRrDoOCSssjhUUrETUYQWgjhs9WSWU4qqz9aZSpARPYAFUKEWwhOUPJSiUIljCFGK1B3yn+hb9CqwxfYt+BdZYLJp7Rd+iX4E1ZiYPltC3wBKxGAnBAgsssMACC6zKh4BgCUsesMACCyywwAILLLDAcoHFk1KwwAJrpqcOvJEWX4UxIoIF1u2v72nywochYAnfZ4ElYtG3/tk4AFbj18qUorBpACxhOwqlKO4KA6uw9Zdtv8LpIaueaNRtQzn7pDNn0qx8XpaUVSUsYwTUzqKJlJ92JFQESjuZLS4C1eXMvydPVqXTcFtP3L77BvfHnD/2iHM7uNn32GO4+bcM32ZoBMSt+vJIAAAAAElFTkSuQmCC", targetHeight:0.14, previewSize:[0.78,1.0] },
+  { id:"multiple-toy-blocks", acc:"SCAN 053", name:"Multiple Toy Blocks", scan:true,
+    glb:"Multiple%20Toy%20Blocks.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAA+CAYAAADUHB6/AAABZUlEQVR42u3cMQ7CMAyF4ZylEgur7+Q7+U45FEUCBBVNoW0aN/4Hi4GJfjKxq6ek4XJNMyVj6Vj2+PxWidpWpS/vDz5vrBIegAsA+eB6oggAbQBK3RMOQBwATEsiAahDAAUAAAAAAACACAAZAAAAcFYJAAAAiACgAAAAABMQAAAA0AaAJQwAAAAAoP8RFAAAAADAIYBwALcDUIeLWBgAZQQFoBRT7D4ZZ44BanWCLKS3c+1kt/fppwaAVe5U/SfpHQ1AnPyOVxedCWCPM8DdhHcmgAQAANUAFAAAAAgAYAC03QEyAAB8dHW0LRgAAM4JIAAwggLQGYA9AVjCGp5rAAAAAAAAHAKQAdgwLfQMwBbccLnkRVzjv1Wv15OFeA3xvgmL02CWDR2/hiilo9VBUHfPJNypAJZu0T3iwe+dAxWvnb1HpnJNdG8uLVY7DGvezrXI1wZPw7bW4lzjAu3fgdaULSWqb+4gaHIAglQ1AAAAAElFTkSuQmCC", targetHeight:0.117, previewSize:[1.0,0.65] },
+  { id:"nintendo-switch-console", acc:"SCAN 054", name:"Nintendo Switch Console", scan:true,
+    glb:"Nintendo%20Switch%20Console.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAArCAYAAACHB42XAAABGElEQVR42u2bQQ6DMAwEeUulXnr1n/hT/sSjaK+VWkKIvRaewx4BaSfeJCReHs/XclH21npSNuG7t9CVhz9Gbg4qBW30weZk/kxotwWQzfxetYwVlSV2skJKB2ArrOZRPRWiJ2oOMk8AmN8vmw1gxdShuJoGAEMdITD6xRAY/WIIR/94MNB5YiZ+xBCIH3EUET/iKiB+4nfMABCrCwBGBVUBo188GQNAHEPEj3g1xPJTPA8QP+IYIn4AUDuGiJ9EADj3FcQQ8ZMEAPEj2g8AQDwPsPlKAIDRDwAAYAYAaq+CMEN0MPPdaMduOPhM4OhiFlAER5KjLamYO3A5S9Wcdqa3uOTNuCqyoKhtHo3aVfSrtbW3gv++fweJXmll8Uuc9gAAAABJRU5ErkJggg==", targetHeight:0.11, previewSize:[1.0,0.45] },
+  { id:"no-fishin", acc:"SCAN 055", name:"No Fishin", scan:true,
+    glb:"No%20Fishin.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAE4AAABgCAYAAACzDERbAAACQ0lEQVR42u3dS24CMQwG4DnLSN106zv5Tr7THApVAgnRGQhJ7PjxL7xhUeiHk3jyYtt/frdkwfdQfZ+oMMc95B7HSfy9ToD7j9YaBLjv0R4BuM7gaHD8EiPNhgbgpjdZTTQZ/EefO3me8PemDhYem5V2TGkBFeFaM/wqCHAD/SXgOrMScJ3hqcIHHOAABzjAAQ5wFeEYcIAzjQ1wgAMc4AAHuNeJTsD1rpgBrnO1zPsKFzIOcIALsyDtLtsstkBItjLECi4TGlnBcbbmaQVHQTOraU8Jmmrn/jmPW09dg1nuyHT96AQ4462tFnDitfr3DCcZs61qHed6DzBFeGzyCCdZBwVNOMlYt2nDpS14NeEiPJu6PCAie6D5NE9wZdAqwbk+dsmAwwM96rhIcI/ShLM20ys4URiFOMtoegVHim/KWZrpGRxrnmNf0P+Z3jtyJMq6bRWcxreWFo6Vsy4tHClnHWeFO+vEOSCcrIBjxW+Popci38JxsH5uCRwp10Vp4TblfoOrwc3KupJwB5pqP5wEgBOPcCNNljIXwK1Z0YMnmeG+yQpymm2mcL1T3i3XKK5Y6TeZyKRJH5ROSo9VCzhh4EqsqX5ac0h5Bst6Pi7d6T8Po2rY4+FadVxmPNmVV/KzX4OhciRpZRnhPvuqYg3jVRoQpl4iD7TOgrnCBSsqtV6Ji0ABB7j4/RwGhgE4DA4DcI/MA2BjMXz1cF8ZkPYFsyOffijnXcjikZT3ibMjshtN0yjdCfAuVFa5WoKeYqsWN88hLRG/qGu9AAAAAElFTkSuQmCC", targetHeight:0.25, previewSize:[0.82,1.0] },
+  { id:"octopus-plushy", acc:"SCAN 056", name:"Octopus Plushy", scan:true,
+    glb:"Octopus%20Plushy.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABLCAYAAACP84LNAAABz0lEQVR42u2du5XDMAwEVYvfc3Ipe2JP7IlFXarAtmTrswtggi1AOyAAiqC0PJ5/SyD1F1oiK5Lx84MGAK7T2DB/rXCrIpP5c8cqsUtfVczfAwYAK7WbzJfDqB79n0C0qgCa2Py1WkUAwwjA5S2uI4BpqFEFQDcFcBkEol8MgdwvhkDq+U09G4ARDMBpLSrRL05FFF7xKiD6xauA6BevAqJf3BEB4ByFBDATqUUD0JIB6NEA9GQAZjQAAwBaABMAALCoAwAAAADogIoBmADQARiJAdh3QZnNtwbQkxtvC6AViHpbAL2Q8VYAqkW9DYBe2PhDZwJHIh3TL94HtDfXQjH7xAkJCqg4DVXbLNmtgszntCFqAdEvTkUV3lJa7wsovOJ6wAoQQ6AGiCHQhoo7o4oHJ1adUdXTKxsIvNMXQ6g2xWxXlCuOklsV5arz/DY75cqXKixSEbM94oLMtIO4FjDbGRAAaUgMgDR0YicEAPGOGADi3TBFWPxqmugXnwnQ/YjHVEg7Ab4VQdq58OuJVaN//TOHd0PIW7rts5WZjA71C5NIt13sjd4DoK8eBqNvBNDMzU5h9BaAI9eNXhWo9uP9sfSGfzuWsmUuf8M7qH/J3SYSdBHmmwAAAABJRU5ErkJggg==", targetHeight:0.12, previewSize:[1.0,0.78] },
+  { id:"orange-pumpkin", acc:"SCAN 057", name:"Orange Pumpkin", scan:true,
+    glb:"Orange%20Pumpkin.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF4AAABgCAYAAACUosWzAAACH0lEQVR42u2dMW7DMAxFcxYCXbrqTrqT7uRDJR0KFEYMx67ET0pv+Esm4Yn+YmSTfNjX9yOJ6kvtpZJozYfKsMgf0NtOgHfQ9kYV8OPtZTsQ4EXgG+A14FPDz7DINiP8LAudDn6mxW4nKoD3y+fTZjrZvPHssK2A1/k94In6ucBPcdDOCr4B/r6d1J2ttDe/pY36SKnip0CvaL+JdRXw5c8LjC2YmnIjVJlHxE0omcFnA370FJQs4EtQO+mhIRvhdYcyg7ra0erWItuAkXcms6t6gy+LA+/yDxnoIusBej+VUeCB2xE+B+mY+6Eu4Csw+x+4+LoIPhYj8nssRuT3ZDEiyyHaRZZDtIssh2gXWQ7RLrIc8nbRNTI2I/J6bCYAeGzG0W6wmQDgAeNoN4AXg8dmnO0G8KKox2YAvx548ncRePxdcGEGeFFmA3jAAx4BHvAI8IBHgAc8AjzgEeABz+0k4LmP59UfAvy038oDnu9q1ipQADzfTq77tTBV3I51UBQmiCr/KMWh+Iw6V7zeoayeHjWiRhI0kRBAt5O2KVjOAIsxOjTpoNuHzeCA/8/U0Wh/qI90u9HwkwO3E3S72VuY6L+QvVjnNuaRh654A7/VSz76OKHIwN37x6/4RPzOkAozquLKwdxWimgLNvksgyW5zIOKMGauZc1MsoKPZE3uAxmzzOoetRHTzfqLvBHNAowczTpI92gj6onCzHh9ArdQ+Pc+l6A+AAAAAElFTkSuQmCC", targetHeight:0.16, previewSize:[0.98,1.0] },
+  { id:"over-ear-cat-headphones", acc:"SCAN 058", name:"Over Ear Cat Headphones", scan:true,
+    glb:"Over%20Ear%20Cat%20Headphones.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABTCAYAAABgdgI7AAACd0lEQVR42u2dO3LDMAxEfRbNpEmLO+FOuJMOlUmRTIrYpiRC2CW2QGE3lvEIED9Sj+3j80Eo/kKo/guj4vcBMQGYLzGo/B8JAahTPg0EBuXbSeVTQFjJ778SF4Dzsk8SF4D73Q98dLTq5kuzJ6zu++EtoSuAXQDqAcQGUCbpEgFlW4EdWDAuAHMB2BXrE4Brio+rLrAzAC9U/u8C6JgH/F2BXpwceoc60BEYPpAj7AJwL5DM5/FOxbgZUEIA1hLr0JBBFpqW5IoQgglA5YacWpFdeSoCfvUzNeVjNd/ftSWJIFTV0Njqyg+e9PsU/YDZbmekxHDHYjAGALbhjqJM70Ovmvk6mEs0lp5wbNgjJ9MnMFZSvoG5xqHFIOXPz8QPbfjsJYa4ccgqZe9hjngC8DmpALAo/5EZfWUo1Z98PyvcDOCFUgZgJG0P0iNHR/ao22ZDz9ZJrvRVHTwx9GwAttU1RYwgQrNMAJX1+MpZ/vQxR2TlB1F+4lkAvKny7a5nRZ3JMaL8xLMAhJSfb6lovdggy8wtC0D5tABBRXaKpaKFnO8OuRnIyp9mqezDsPHk82iZ2qstdeXps3crNRCChA6j4P9ZQ6BEaF3GwH8gwPUgVp4+pgiPV/b/FLlJl6NAsImh3E9xVq7VX5yVC0Bx+1PuRwDkghR+FlqBLAAgChKAQjekKKi4NSoAIADkhooTMQEojIJW7wVQ1IIEoDgK0kYMAEBWUAxAVgAAQNFQURQkN1SciMkKioaEu10TCTci3+GCPOjTmF1uKYQ9n9D1xlqY8wnd7uuEe8veyjfXxptDHrYBvN7w7PnZZ6foRyTjchDKt2l/yxeFPfYhF3HEYgAAAABJRU5ErkJggg==", targetHeight:0.17, previewSize:[1.0,0.86] },
+  { id:"over-ear-headphones-black", acc:"SCAN 059", name:"Over Ear Headphones Black", scan:true,
+    glb:"Over%20Ear%20Headphones%20Black.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFUAAABgCAYAAABsQj5EAAAC9UlEQVR42u2dS27EMAiGc5ZI3XTLnbgTd8qh2kUfo0qdsWMw/4+9YDeKkm8Am5d9nG/vR7DIp2inHMwSDfIaEN1Qf2HaIMy/Yl/PXRKqOsOk1VyvB1kw0EetLQ9VJgKlATsK9EoSqwg1E+i3SCWoCEChtRV5UaLVVmagsNssZqDfQgtVQIFSQ72ARR0jwkeRSKhaEGpPwkcioF7gYhMiQPGEKgRQr0nhtHhB1QKaarP3xeym/8qnWoa7qQzVsqI5dtO/Et/dVoIq2VZScZGaHU5LNagKsAW0HqhCaPqG8OdWivmzLUtaodrW0n43wBpRCahV0SZUDNj/KyNUI7Cog6mMYiRuSioARYOqDC/akoRGgmroL9paKoFaTJFftqeEQQVVk8y9t9i2NTWgY5oGqk3ymR51ewqoehOONfwmov8JHqoELihRouhQW/yegbUyQkM10pZwWKivzB59KgQyTGWfYYKDyq6lSC7gYPelaNpqj1ApR2sAU5U/mX8poqUI2vpTo9Ji4+FyJud9X0FlPcggww1IC1T2EyLsTKpOVIY6E6ysBDWl+fcZ1KOQ2Dmx5PMMqmyw99vTV9BUz9GfpkGKlaCO5Amaa2irQj3uRks9c1Qb6oY6HaptqL5Qu/sRVoYq3hraAlUWAKtnQC752cNta+vYyRTVcqoevlUjoV6LQh0+Q0UWhSoR39y6xVhtodIZUKv6VYvY+fRsL7bp34AqZ536/4iWqifUIyK6INRS8YZqi2irRSrOnSSDFA5NNQsqO9jwxfhumcGKmb2roozmGauYveu3jDZ4SYHV3l05PDrn2P2ozILa03xg24/2HaDIDtbOhHyGZ7uMkfjQ8HeNKOfqykB7oN5p+daE3YEi/OGzeulnAIbJW2QMgOlNDRzp5JtqMQh9nv+dAfDf+QGP5wZA3g9YYmoZLdpjvTkN+vZKxjv+4AuUVSaYoaq9FcbD4TJl7LP3Ja6jQ4ELfZXyzHhcHUDqSZAYz0p49FxLT1dk/ADv0tGAxPDKTQAAAABJRU5ErkJggg==", targetHeight:0.06, previewSize:[1.0,0.31] },
+  { id:"over-ear-headphones-black-2", acc:"SCAN 060", name:"Over Ear Headphones Black 2", scan:true,
+    glb:"Over%20Ear%20Headphones%20Black%202.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFUAAABgCAYAAABsQj5EAAAC+ElEQVR42u2dTW4DMQiFfZZI3XTLnbgTd8qh2k3VqspkPB7A72EvvIpUOV/x48fgtMfHZwte8r20Y0nCXlJWJMDn4NIN9XfZDZCl4HpZ5zNoGaMsIAP9u2QVqFlA6cCi6GcpsExAfzS2HNSZQGmslQ0ohbWyAaWwVkQvH5kYnKXMKVARgV6FKgMnTSOhGihUS5KtoYyO0Up/VqZBqBdUI4UqQXvvtlpWK30HdXrkcfSBkkJVhJCO9ejbJCvtAtsANuflOBQlCakCVZBkiFVPFblyVsFJIUQqwg5VQfdLDVVA9V+ZHRXqXo0VqoJnfsIW/BuBVClbmiok+6QpqBjTP79NrPZ4FKQRoWoD3/BZhZ8OqoEDpYOqgPEoS/inqBuValCVCCiVpcqEoHn0rl2ZHFWGI/Jo39HV41QL6uWnyKj0oga+mkixxHEeCqhs3XcoEqB3i9RI7YwotYrD0t+ZHqJO5xlKwtJrpQy99oIKlX3cxmbr6X+ozFaKYK3yCmqVGdEZ1mqvrqi1ygjjJGt92UxhDiW4VcHKUdvPs4CezgBrRw1qWnHmPmlsvo1AbUWWPRKvelaB6jlg0dXzr0WPvjfcbv+yItTRqlbbUP0d2IYaUNh2gSob6thd2juorfgST+e0ofZbrIxClUU1tScSuDXvv6FuqBxQbUP1+/5nf3hDvfmGyqoS4B6n95THrHgi4F6h6xVsXSwBcHtCSRaEahEp+pWWn5XSVNcX1GwhSw37rikaQ2al4g11ldDKImUuJW4jslKNgtoetW9XLdoZX4XKngik9IyNXjVIsWPvGjLe6eiwIsfeXdY8WmWEHKhkQr1yN64baMyb1IhOzGbIV0Q3hwA4JJvpD6J6j2bKwXQHG93jKUDHPS1iyWietaQpQUEJAWd0JWs1DfWA6tVLf9d6FTVJQR0Ee/f7JvYI6H5Ggor80vq00K7aIwYQ2V21FyIgMrpKz2/AVM1YZpeoKmXMj8fA3kLMutLQSbFtWahHkMN/ey9rfQGBJsCRdPyBzAAAAABJRU5ErkJggg==", targetHeight:0.06, previewSize:[1.0,0.31] },
+  { id:"over-ear-headphones-pink", acc:"SCAN 061", name:"Over Ear Headphones Pink", scan:true,
+    glb:"Over%20Ear%20Headphones%20Pink.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAlCAYAAAC9DeznAAABfklEQVR42u1bSQ7DIAzkLUi99Oo/+U/+Ux7VU6QoSpMAZjwJHEbqqcEeL+Al5c83VUI3kIb/qYHsvr9HegpqhV/+QABKXwoQYRzuBFih0NJB8aVn2MNYiTgLLy0Cewnbeo4jj6AnwJyEbT2cOSt/6w20BBiJoL2Uj8pXVQQYiZAI5Xt5qRsBSiKkApVPEY6urpXIxCdg5VMkZpTVsYUemnyAIkBJrT88FCHjLqv1h3oBkgAltf7QXIBWAMPNh+pauv6ItDIjIkCiCIh8/CxksIMqarcyd0QYUHICSmXR7FSKQFuYEiXgMFJYY/EwhLDeRt4K25ORXhSPnwbp3Q+YuEEC66t0mPyQyB9GQxIwvSCYgOkFwKoAa31+eAKmF4BKMsxdquEJmA8zQFU4ckxkO808CQDnAiOaDQptf0ZMq92ZQJARrL90P8BDKZKxY+lXoS8iDFrLgoZUfrClayROCrJcv4HTre/svSHjpfRhtmQ89sMid7POdsWoV5NW/ADHKnqpTvap7QAAAABJRU5ErkJggg==", targetHeight:0.08, previewSize:[1.0,0.38] },
+  { id:"over-ear-headphones-white", acc:"SCAN 062", name:"Over Ear Headphones White", scan:true,
+    glb:"Over%20Ear%20Headphones%20White.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAyCAYAAACj3t7EAAABxElEQVR42u2bTa7DIAyEe5ZK3byt7+Q7+U4cqm/RSjRKiPmJjcMsZpWKhPkc4xryeL7+HpBK9C/+iDbXuHVcGKszPX0kB+Z/rwHAQJ0Z/wWUMgGAI6TUkopgYp9kA0AAwFZpR7QSgLwyyWV179QLYWYTqfB7KUw+TwdcG5En+V6yNCMj7u+5eGlM3KtAcmDaMVIHDD54plQpngEANzy4ZoHjynFY8VZKx7Oq52CZZkZNiBpycs3YdIHxh2+C92I1+m2QAeOmiyWWAMhqIoWycEaRBQAyjiYJBICvBkCGk5Fg5v/0jaKbH1mXAID5lenz6uYUdLIYI/qdF2NE/00AIPqdASD6HQHA/I5SFOb7laDUAoA6W8pQQzeUEenjjS8BgOFjTVdtSaKMHJvf1QcDsJg6mL4HACYamr4FgKrG2HQAcDYdAJxNB4DKWh0AjNoCHlr1P4B4RHupDGVEuy+AFf6M8XPCI/YrtJenNL7UjBMY7wsgOoQQxmv2AwTG+wKIAkEiGl+zIzYzBIpsfs2eME0GgqMb33o41xuE3CHqR3whk4No+WIxbOtgFgAWRxT5rqZbfCPGjRFOdzfc+jNVXjGt1OgNJo1bL9FQ8X8AAAAASUVORK5CYII=", targetHeight:0.105, previewSize:[1.0,0.53] },
+  { id:"over-ear-headphones-black-3", acc:"SCAN 063", name:"Over-ear Headphones Black 3", scan:true,
+    glb:"Over-ear%20Headphones%20Black%203.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF0AAABgCAYAAAB/lX6wAAACAklEQVR42u3dQUrEMBgF4DmL4MZt7jR36p08lLoYkCLYaZP/RfMtAuJi1I/na9o07e3l9e02wWif433AuA/63P3PeOrvTWN//cJbAczIsc2Ofi9KX/WYCr39kzRPj/5f0zwVelsQeT9aT/T2Lbn7sS0OfXoG8/gCYDE68OJev8GCvsRJEvRA2qFDh25Ah25A/1vXYKAHLge4DBBCBx9CBx9C1++Fs5f9Uhu8YvQGbvxCxk/fBBhAVzEBdBUTQFcxIXQVE0BXMYPXSFVM+IxUxRRc3k3cqL/8melv/woAB/T7kdueIXbu99ReoKX7/cgUx3X2zjVzdGcFwI5pP3qnKbyOs5mj6Cqm40H1mc1b8IrRVUwIXcUE0FVMAF3FdJqvP4uuYjrM189sQQd4sWJmeS7LUidJZ54FAO9ixZx9ygXAC2mf6dFPy8xkzj5uxCzmwrjyIB2AxegOqCF0FRNAd0ANoEt7CF3aA+jSHkKX9gC6tIfQpT2ALu0hdGkPoEv74KuM0j5R0qU9hC7tAXRpD6FLewBd2kPo0h5At6QXQLd4HUAHbPZing5dtfx9dAfQADrYYnQpt4hhuc4YgK5aft7K+Hir5enddQ6gx6GHv3lXyndprkDfQNe/7njFCmlnzVRLIXZPdNjF6PdFervrSaSUF2L3QN9g16I32LXoDfa18QHc2HqvIz5lTgAAAABJRU5ErkJggg==", targetHeight:0.045, previewSize:[1.0,0.2] },
+  { id:"painted-glass-bottle", acc:"SCAN 064", name:"Painted Glass Bottle", scan:true,
+    glb:"Painted%20Glass%20Bottle.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAABgCAYAAAAD82JpAAABEUlEQVR42u3aUQ7CMAgGYM5i4ouv3Ik7cScONU3MMtNuaWnB6f4H3qZfYLSbWLrdH+QMfoZUonq9B3h9mTUEj0LWGPITEGdBcmmIAG1DsyAD5IG4E3JvqtIJCSDPGhqC7K8gzoIEkBfSLMgAAUqF5OwQZ0F0WsgyIB6AuppBMyAZQIryRZSsmtXsBtjNKqpkRVbR2di7oSg6m7V8M9v5cN+LLtt6nyJauhoZ9wcQoO9AmrErFAvWAF0aIkCAitctzoIE0BkhAgRo/W20hUJbG9DQhCt65/4YaAggQOkQRS/W6Leg3QkkR5WtNnTiiGz25nU86xkUOVNVz9kt7mx9PRpt9/zhq15k5DSabo65ccvnFuPvhz2ZjaaSAAAAAElFTkSuQmCC", targetHeight:0.24, previewSize:[0.27,1.0] },
+  { id:"paisley-makeup-bag", acc:"SCAN 065", name:"Paisley Makeup Bag", scan:true,
+    glb:"Paisley%20Makeup%20Bag.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAvCAYAAAAcls+BAAABeUlEQVR42u2cTRKDMAhGPYsz3XTLnbgTd/JQ7dJxbM1PgcS+BdtO8j3giw26rI/nEhzyDj2JZbI424PU/k608NtFNG0iIXmu9mGjALCdsFtF6ISiHyMdgDQseiQQsksgt7V7bmD7YVggjF7hq6ogov1sk8AQhzVrFgB1Et/DtMU5WcIBSJD4Z1WhlUliAWuTaACWAOBTdWiS6MVt6K7ijxYhABC/oQoQP7kKED+5CryOmwqYsirwyHxD/PIqmOWcf9sqoN9PBADxHdoQLSe5ChA/J6QEgCKUfxvaZ7ogeg6AFtGPlyKCSbf5QEu7scKRE4BUACg13drbJ4SuBPDpzN96B4unXPhAiXi2jn83fEsAo42m3LINAQAAAAAAAAAw23giADiGAgAAXOb0P4xFzNsjNAD+GwA+kAwAH0gGwPNA4imINpT8dzRmPBAAvCAZQI8XdH2PYa373kPUQMGSAeAbBC+Rfw2qF46VTsYRfV9/0cPrs6ev0b4AUPBCHWOEBcEAAAAASUVORK5CYII=", targetHeight:0.11, previewSize:[1.0,0.49] },
+  { id:"pen-and-sticky-notes", acc:"SCAN 110", name:"Pen And Sticky Notes", scan:true,
+    glb:"Pen%20And%20Sticky%20Notes.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABVCAYAAAC2L+EmAAADE0lEQVR4nO2dXW6zMBBFb1BXUqkvfSVrStb0dU0fe+oDTHHADgb8Mx7ukSKqqFUiDjMe//b2+fUNAI/pNQD4ma6kALfPr2+5+S7D4kUy8QGg97zfO+8zKjLSwS/ApQfwD+soIQnoEP9kPwD8B0UkZY8A4YExIrYih0TQYczve2FaSkQ3XY9IAOZoIAdxBRytcnqwbThM5/x8tsxkNByg2/6VXUjbwAY6ktQCAErYhSsg9Q1jlRRBjghwYbuwQcpGOISkJOLBFXC0LxCDlKpsFxYsU9Az8+dJu0ARE7dpQsalZMoYnOvRuQdXZnND5j4BQq1ScinDd1N7+COpuYmkdwKAeapSCwPiH4omZGwJAMJPW2ss0537XjViBAiWe7ciovjU6x4BgL6UlJMiEbNXAMCOVdK25YgAwXJKiuV0GX1GAHCtlBSDSIgeVTgrAGBKCvFERESkGA0dYj/sYkQNx6eIABemJD/B1YWp5wN+wGjwEVzGk2NChikpzCpD5JwReyLvHEOrvJTuuackmZLWyNgagPwCgDklMRpm/gY3SwgQJBrISHEBwBgNdzAlAZUECExJ0y6kWgKAUcAdF2+kP2p/AcyNNDDvTbtMb7pmBPiQLvu99hcpRNUUtMUVKibVAlSvZkiFZgHABSol7QLMR4F2AYBtAQMF1KUJAaZXXrQgwDQUUI8BjaQgqzwBRkAt/nr5FFCel+UpLQiwVgW99O5bEGCJ7AuzcmApAlZjW9oFWLr5XiigHN6BRe0CzKNdgLUIWKFdgHkooBxNRoClFORFswBrN7+5CLAkIDirp1nAJdAsgBFAkkEBlaEArVBAft6ua6KAymgWYKUKYgRoRrMAK0vT30aAhj1iIWT5huwXazUlNSsAeN3AB8wSQldtbK7s1i5gydZpunJ1/xNgTTbTaGsC3uGTU1NK1O4eSwJ8hKS4MnJJiSoirAvwsXwye6SPkOi9bVcUsMQn5OxZ2dEltOZ+QC2k8jpzhkX03zECwoiIvSlqVweSArZxU9TWYSK7Ts0F0p8beiWknehx4Mhi4RfOParlyOqukAAAAABJRU5ErkJggg==", targetHeight:0.035, previewSize:[1.0,0.89] },
+  { id:"pikachu-plushy", acc:"SCAN 066", name:"Pikachu Plushy", scan:true,
+    glb:"Pikachu%20Plushy.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF4AAABgCAYAAACUosWzAAACsUlEQVR42u2dQW7EMAhFc5ZK3XTLnbgTd8qhqi5GnY6miZ2AP9h/wbaTPqFnjEm8fXx+bYw/oW9CvH+HoH/jB+5+EEbw46E/QgneN/aOEIL3CesEbwQ/TjGvQfCDs93N9YRO8EP1cge6i25aHy5kE1GgghkK3kbVssX0EgreRnquSAUTDl4vPkAVBels4N37GMndngp89uz31oxlA581+701oxnBZ4S/rwI+E3wJAC+e4C3gAW1Czbg3yfag0Mk0494W1kD4MpFm1Bu8BILvha9P6ptOM3dbBhHwxTnDyoDfgsHvF7SgM5WRR+CjlWOdv2mJwEsk+BHakU5AMsNutecEagR8u/iP64A1KWw/Mvrw4B38vUBsCPBbETil9iDIjUiFCGt5oM4rq4RmAE/4QPBUDnBaWLjQ4mYnCR84wmeEj5udXBk+fGjVuODipoWV8HFj2qsuuIoGv7J2BAl+5YV2R4AXQu/3PRdVEHwCB/meWgHBZ7kIWmwJHeR7+hwEn7U5yPeEDvL9Hb1QQTeUc3UhFS6495TTqxh7+gOEeSPre7Nd6H+frO8Z1RPW9H5Z37qgCucofbO+xe3KEtP/xOpMM0a9xNT1Z5rhYhqkm7NsZxs4SDdH2U7ggdUNu4+gIHggeLmwCVDQ23dTgW+tWuzkLJHwL4BvAddyek74F8C37l4JPwD8w/nP92NwnG8QeI5tFwbP3g4IPNvHQPD0/Emvhp6fDDw939CPp+cHn7tW/MrpdGeuzHrQlAGrG+BcDXUDmiSjagZNDDPjQTPyVb9oXf6V+4oXXy3xKg6zPuiVy+of0c+a5a7vuRK+A3AU+Bl93wUcCX5bGTgavKwKHA2+qnJCr6og/KAszwQ++6dY3IFnAv/fMJUBYYff1lb9tnl9CcsMexbwZx1RdRhFDItveu/TNN0C1iAAAAAASUVORK5CYII=", targetHeight:0.2, previewSize:[0.98,1.0] },
+  { id:"pink-backpack", acc:"SCAN 067", name:"Pink Backpack", scan:true,
+    glb:"Pink%20Backpack.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFUAAABgCAYAAABsQj5EAAACO0lEQVR42u2dQW7EIAxFcxakbrr1nbgTd8qhOotGGkUzIQR/AuEt/qqjVHqyvyHBZgk/v8uB7KX4Jsv8Hr2UA7p+UALcdajLF6ibIgD9oe4BYw8noS7/6b4HeAQ4AfXcD+MHsFsRS4C9BvVb1KYDsNvfDah52QHEEqWnenHtA+JOHrDj6CsLz4dFB6C5iB4isr0eZCKgQ0a214PSjVC725T0nPa1lmEjQ107V3MPflLad7PLG7U4de23T077XOTK/PdJxambKJ4xSuXeS5R+lrWGmiaAWmUHM1T85mDxUoHPEqX5rW4q9VkK1LnUtxIroEAdS16oZvRTCw2/plKkHKCuE0sCNU4ONQJ1kHXqinyhGkDLVwGkvsBXSX2BBQBVYAGkvsACgCqIVlJfEK1AbQiV1K/YXQG1/tzsaahAq4hioAo8l/2+IFrxU8F2lg98AgvAT4E6JlT81KFYAVUgilQDqEABav9Q8VOgjgGVIiWAChCg9g+V130CqBQpoAIVqAioXb/6A6rgJTVLKtGbf4A4Q2Xf7/yJGj8FKlCnPfYDVMEBNaA69wSwnBKeTyVaHfsB+EYlaAfi2I+gzZLDFIJWINJf0AxMlAp6q4Aq6AKkSAnmAABV0FZJ9Rc0ALNOFYwAoY9KMFCBCZSCCRXMoxKM/GDQV1mlr56hsgcbw1yT0y0UTvgNFwYo7kcJPwGc5C6VkqG0I16ZdMs1drW3/Ny9vu3yzj/Vg6NDVMUw6M2ULf7J+/Wfw4Iq0R8in/A4kwo1EwAAAABJRU5ErkJggg==", targetHeight:0.35, previewSize:[0.89,1.0] },
+  { id:"pink-stripe-wallet", acc:"SCAN 068", name:"Pink Stripe Wallet", scan:true,
+    glb:"Pink%20Stripe%20Wallet.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAxCAYAAAAlSqxqAAABZUlEQVR42u3cQQrCMBCF4Z5FcOM2d8qd5k49lAgVSkhxUk1e7PyLAREaZT76msTa5XZ/LFul3evWeh2bt1q3yl+OGaLezVuLejfT0/jVUbYbMzeMHwIgO5tXG8CcAC1lkZA8AEeVOzTf+7n5KhG3CBvZG+cvkK4G4Ik1ACaFyQDMHW21KMsNwAmA350x9sXxCQB9pT3AQkN0CABoCwD1xR2A8/FRbj5a5T0AOk1JvTvEAPScwTRWdZsEgBMXzl+vhHttK0eOn2YAFmMAxIsfANr3cQC4UvwAII4fAMTxA0D/xZcbgMWYIH4AEMcPAMLZDwATxA8A4vgBQBw/AAinnwBMkP8AiOMHAABi538JwH7Q4PwvARJNHzf/rwHw4/zg/K8BlPewGPGjAYgOMh3A0R+zDQANwKdb78h/AYDnMQYGwHiAludLhIofNcCscQaA8KwxAHTXGVN89wiPhElFpNkszX/VEyGBtFkdnp6kAAAAAElFTkSuQmCC", targetHeight:0.1, previewSize:[1.0,0.52] },
+  { id:"plastic-spider", acc:"SCAN 069", name:"Plastic Spider", scan:true,
+    glb:"Plastic%20Spider.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABPCAYAAAAUYsDbAAADCklEQVR42u2cSW7kMAxFfZYCetNb3ol34p18qE6ABHA7rliWOHxSWggIgsRF631Okkrb68/fDWDQxxAQW1wHyuTvXwNpcj7t4hkAMCiAb5u4OgABBHAUhVQGQF4vOgBgrwxg93L1QQBcEQADAziLY68IQE4vSGAAXOxDiP07aA/g4qEI7o3cgJmHodIVhoGtlB0Agcf9u1wgmQFQotDjJprIqiLToplZZ7xq/r6ETNkBZFw6NvGCCOM5KQCyEFGE8VkBbJkBbAsADgApAEAyA6iQhHkBiO2IKTsAXhVQbCcsidXPWQFkbcbKrAVlBVBmNXR75VuKtlT/57NonYKIUf/3c7nkSQNw9f9Xzpbb4gPft/7hUWfa7KwqSRB6tIRyuZx9pUpxDkMC5gliNB+Xz7sCYA2BLj7v+LkcFO/5YvIt1E8tAKwhyC8QWmDw16DDz8fftUwIN9hAyoKTqz6AjA146gX7TZiSh/93VPj+cJgvY7yLyx4QpGNCPAe/HBbxWgCIY0KuBuB2I791ItipL0Aaoqx+HgFgFYoI3At6RSWtz3oaCkix5NsTjJHytSmCPAVwLg2vykEaMDRDLuDOSkwFwBrPhHobMWYHIMpe+XhZZWYAohBajh14944YTwqAGhPr8CQvAP4N5gLg2O0uAEahaAGYAcICEAzhfGPVghB8Y9aC4AwhwwqlBAiDIgGgQYiyKfzSPgIMB1StUWu9ThKpUy3VqCFvoFvsI/fsScBcWykgSVDjmTBegLiHe/fCrPBMRqmK0I6SiJEINDy6PAAxCoes9C6CAIBBmh9SUi5FQ0AB0JPoSAmqROYDBAAjqtI4WEyR/QECAA1FjX6jhQ3zGiMD0HRnGVSnRPQ2kQAQv6Dn3t9EGYj67UgaDDX05pyRaIUg95Nj4BDEMwnTK8HyriME8a6CeJLJb03M7A1gtslvER57AeBiyVY7JHHvu1qpn4tM/NPdQbEAIBOFGy0QrAWACpWXUSDI8lQETzbpd1cfyNPI0JN4eUK1ayTtYQBL7f2e8fZv/gEbsaqWTDqy0gAAAABJRU5ErkJggg==", targetHeight:0.06, previewSize:[1.0,0.83] },
+  { id:"pocket-mirror", acc:"SCAN 070", name:"Pocket Mirror", scan:true,
+    glb:"Pocket%20Mirror.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFwAAABgCAYAAACQVxWOAAAB5klEQVR42u3cTY7DMAiG4ZzF0my65U7ciTvlUNNNpWiadtIff7HhXbCvHlEg2MnSfi5LsrBr+CaG+n1LUvB1Ew64FjwA7x/rnzDAteAOOOCpInbQAe8YPmqWVwIPwLXgK+C6WRxwwPOPhoADzmgIOOBzN84AvFgdrwhugGvBHfBCjRNwwAFnTQv4vGva7OAGOOAXnjYBBzxb4zTAi4yGVcFXwMlwwAGnpAAO+OCzeBXwGGUWrwI+zF4ccMABBxzweV+0Ahzw3LM44IADzsuygH9tNAQccMDfuQvjO1EOfOlw8nPDjQdN+W5DWR38hm4H/yGv4O4+ZAF+vx/3D3Cj/fNxs+pj4ScR7Y2vxz26/Ohfitj8sPWk8DNgn4HbgQPXahG9llsgi886ARdfEHp2aZ3s7vikCbroUf/oLSXKiWCX4h1m15HD20DLKy+Q/cNuCy0p/jTr2Qylx9uE+/CZM39K8JmzPs2Jj00Cn/KIzauXk7P24aOVm/Tgo5Uba8VO7aNK/R7piM0Ar5HtUR1cPc044NqGCri4xAAubqhc5hRnO+Dihgq4uKECLsz2AFzbUHlPU9xQARdnO+BidL4IJEYHXIwOuLiRAi6c0/lQpLisOODa1wQBF5cVvh8uBifDxe/Xnwb+CyffR5wh8QWyAAAAAElFTkSuQmCC", targetHeight:0.1, previewSize:[0.96,1.0] },
+  { id:"porcelain-football-player-figurine", acc:"SCAN 071", name:"Porcelain Football Player Figurine", scan:true,
+    glb:"Porcelain%20Football%20Player%20Figurine.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABZCAYAAADB7SFdAAACbUlEQVR42u2dO3LDMAxEfRbNpEmLO+2dcCcdKimcGcVxHNkhsQCxBQo3ioxHLj4E48v29n4paPZpKPru36yq8/erQQBizQ/O36+fBSBgxd86/mgCELji7xkEYLzhhONvpcgEIN7x5UFUk5tnQAgAyfmldsOqzi+TJWUpqGabCUD8yi8BoWq2swwE1h/eidYeAMgAvDuAPYFZVwBIAsC7AvAkANLsgo7yk6qL2lF+BCCRCYAA9NR/ARAAARAAFWO9AUAAVAm3BtCuF+TSfxVi6abpVj2EL3Mq1rEd3fpEzJT98I8kTaufPxVhmyYi6INZaJD5fN1lw2/St/pcKEN68OB7eTYAWCjw2skF5d12gCX8Lp5hNtQXkh57dWGsHHgtaPH8ZzFdVks7MSnbmbVjsYLzZ15FsslSierOr+r4EABWUOexxTYMUT3g+la7NQIVWdzmIFZJOaueVaN7zs8+n7BVJiFQcAd4RCFWAQBrF0xvRVRpO/gTzxyVpoY047L2+nGwV56Lke876sTHiNv6rMN90M7CyN36qsP9gRZbIu33Cc+3kQum8vWiR91QTJY3jwJgRRwfLXGIkCA5fw4AnAUg588BcCoL0ur/GVe+nDcixvwJAHJ8zK4SAPLdBEkQeTpbQZg8nb1C8VVWfs4UYi6ncQEoFkyuKapdL20JQAE5AQAFZCIASIZ4AOQ0IgBlQEQA0nxyHSBnEQEo4JKacdJ8QkNOzidLkTSfnBFp9ZNjgVJO8i4QgAQXNASAfEVJABLcEROEJJf0TJVwnjtidjPujaAC5Wj33mGkpUhDR/w/NL+ZmzxjJX+CfLR9AGuFhqLpnDL6AAAAAElFTkSuQmCC", targetHeight:0.19, previewSize:[1.0,0.93] },
+  { id:"ps5-controller-amir", acc:"SCAN 072", name:"Ps5 Controller Amir", scan:true,
+    glb:"Ps5%20Controller%20Amir.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAtCAYAAABRXm6KAAABjklEQVR42u2bsRXCMAxEM0veo6HVTtrJO2UoKCh4YOKYyDrFuuIKGpL8syVblpf1dl8SSZ7ShsTznaKDsYRRntoOqGQxQA8CsXre1qHpDVAAjFHPlI//Lq/f4WdAD4z3jyyN0LQX5zeAdt8XFeO3hKoaMSK0ZAV8VDLCAELvmwlmBkjH8o6qJPmz8AnzZBjy2NhQ39KzBnD0G+UBJl3wTODoBydjwr+QAYQPNIDwgQYQPtgAghq4F+BmK7ABhA80gPCdCnJMusEMIHxwMe4KRSztOfQOemJXNSBqgW1koxTKkK8DGQk62hHNYZAjSY0aI0Fdeu6H8llCDtqEUmtLEcJ3K8FU+4I0YbxHnPrJr844BYOXNW4r+/ABhjJAA4O3DkOl1ZyrjhuoK0C3rok1u6MlaYjxyAOyHmxPz5JYvcJQ9/0AnXg56ZmMuweddcYvk8Hv4fPXd1tn/Bnh75lwenHhmnAmMsLsW63WvVngD78lqUlXOmEMWNZrlIynNqB17agw5Phc1P5135bgDPUAOF8aFF6IRrUAAAAASUVORK5CYII=", targetHeight:0.075, previewSize:[1.0,0.47] },
+  { id:"pumpkin-keychain-plushy", acc:"SCAN 073", name:"Pumpkin Keychain Plushy", scan:true,
+    glb:"Pumpkin%20Keychain%20Plushy.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABUCAYAAAB9czKDAAACGUlEQVR42u2dTW7EIAxGc5ZI2XTrO3En7sSh2kUqRVEmkx/gM/AWVjXTzcjP/uxADNO8/EwOLaw29W4ef5T9WVotAKC+xQMAYf0eABWjP62f9/8HQEFLO5sAULfwpgMzaoAm+rcWT6ABIHPhvQMhtV6cW3H+JzmKrcuUV92/mgV2UrABcLPlfJoFTT+0tSI9ZxACAOpF/5EURQCU1/4rBoBMPX/KJE0AqAwgbv4aAMrp/7cMaKom9KL/Z1kRAFBH/5ss0iMB+IdgIwMwMYBvq6vdAwhOALiBMKrz3UAoLTfh5ZpP98V5lEh3C2F0x8vlCMeLs0G5pu/dzDuAnp1fDQLOF0NA8xsDYIM5vziElhbSuoSA7otb1KvLCQkrA4GIF8sRzhcvW9BmiqWITuedZQdA9FeWIqJfnAVEv7gW0PmIs4DoF2cB0S/OAoqvAwDIDwAAgAMBMGYnRAfkAAAZAAAA4EAAjLlNyZMwSxEAQIYcrIYaTswCINwdhWVDRpwZvHgr3rznhSxxq8rr5+JMYAZADIEpGHFxZhpGXA8YzBBLEYN54iy4O6BHNmSuBU9PQQGEEMBemoAhBECdcASAyUonAJApZwAo4s4AAGKzjent7sjAk7DPiz17zJSpFQA9dljWKoAeaojNS75D+7xlxvbugE/maoO++wuTHzQB8WVh3QO3ecl7ZtwIdlXeXl8QgbPvn3+d9br1X61BYdEomGliAAAAAElFTkSuQmCC", targetHeight:0.12, previewSize:[1.0,0.87] },
+  { id:"purple-allium-flower", acc:"SCAN 074", name:"Purple Allium Flower", scan:true,
+    glb:"Purple%20Allium%20Flower.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADUAAABgCAYAAAC9pTo0AAADC0lEQVR42u2cUXLEIAiGcxZn+tJX7vTfiTt5qLYzfUhtFFDEZNcHZzs73SSfIIJAjvTxeSwY9D3w+0ne148G+fnk75GLwZ5wUUBXIDUw+v0bvaCzYaAEqg3cCYpOs58dhklys6STJ45wqBwwKAqKg4DyyZDQbKgcOFgyJE9ZRyYL6aV6LwW1EubKGyEPKL4B1D/L+CQD8bZQeDX1g5eheDv1g/NGq/YJZ0PxIAwbfzMMRc4zXU4Iej34WZI6xz+PMxQQwgNUgNn4sKaQxCPC5eLmrLy5Fka6Ls9waKmQzNFYI2TwG7kwNoiEqp3pQQjBycm8Iy04TbJ4IiRcgzXnFStOZ6+sp/akiIo97NZQXhrwaKhjQ22oDbWhNtSG2lAbakNtqA21od4YiqQI9olQGKlq2VAbakNtqNtBkRHqEeWmMEIdrwSVN5RBxVf7fZgxcZGG4crvQyfQFKgyqUaB5jx7QpW5oXPulo0qIkFhZBuwzCpXblaTFhr5Ycmc88g20MrZskJ/0UgoXyWfuYCixnqr3U9V7XxOPMOojmjkbHEhXSoy7jxjUx6tn5CSyz115rwCii/qw6mihprKFjiZ+m4oLkpxqFIXQcbCYVfPfaQKk5SHKZZiKRd/sBcIhpACyVZYxRFQLNUCVX5jlVb2iq96ChUtvh0Z65A4IvRgwVKhqBLDhdpZ1JAioCQrJS38856D5NDwNQpVUz0kWw/GWa2m9CBaoHBxw5GaWEpO7XneULdoz/OEimqBwCyoyNLrEEkh2UpBw1teeyJfy6bIC6BI+j/tgyJIRdkY+pjWlKaquFY/PltSokHRxk7a2SJnKDSaWXjETSLBWfVUSzZeo9tLb4Gi0vIw0mLEo2uw9/0S3OiyQXC/4r8++pHGShbUDim2ubmr1YiS7n0sSA9ptCSjG0ML22WPGUCr+4CPmUAeYGWzv8Y6knb3Hj0Q8XaXWup9zJZSj7Qo2ZN3fyZDm5eKemXKSKqVLZFv5CtTXPLO0kN4V6MsPyLzks55cNK3l98OCsrBle+HNOQLB7u6q8onClAAAAAASUVORK5CYII=", targetHeight:0.16, previewSize:[0.52,1.0] },
+  { id:"red-pen", acc:"SCAN 075", name:"Red Pen", scan:true,
+    glb:"Red%20Pen.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF8AAABgCAYAAAB7YK6NAAACDUlEQVR42u3cS27DMAxFUa/FQCedck/aE/ekRTUF0hboB2msz6PEO+AwjnAsPFqW7eN8eT2o6VVuZUDML79VfT8BYMwru6NX8LXw4AvhwR8MXv5A/yga7oCrGH+AXu8n5wCsH3r9Z/nH74Abk+cP4cGfC/8ZN+DPh/fvxwFyDvyPWQ/+PPj62/EAnQNv4LffDKs9sh58MTz4Y+Hro+MDPA7ewA8KD377fZrL8OD3vZx8Ch78fvD+LDz4/eAv/S/wInjwhfDZ8aXw2fGHrVzBH7eIKuAHX72C3x++9hwP8KJZnwk/HHwW/FZ4HzU24EXwu+OXyPA741t0+F3xLVpjzYR/ddVaZo81e4N15XiBBz8f/C74S8LvgL8s/Or4S8OvjL88/Kr4fop2njLj2ync8suM3+UFNPCBXwrfd4RfAX9b+Mj420ZNdPwU8BHx08BHw/dM8FHwr277LQ0fAT8tvBq/5ZmaA/zrs70F3sDXPNZRdoGfjR/+CbJd8R14Db4TNRp8Ml6Eb0SNDj/Mu0/Z8MO88ZcNv5DzGnxyXoQPvBDfabAafBqsCL8Ar8E34DX4RnPV4AMvwnfg5+Mb8Br81saavrm24AMvwmcBJcJnASXC53JSiO/Aa/CdmNHgG/A6fLb9RPhOtmvwjYjR4TsRo8E3ZrsO38l2HT7wIvxCvsfBB30ivp1fX1SlqU6sN8ZTtFrbe+1WAAAAAElFTkSuQmCC", targetHeight:0.026, previewSize:[1.0,0.19] },
+  { id:"rings", acc:"SCAN 076", name:"Rings", scan:true,
+    glb:"Rings.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAuCAYAAADXyhwkAAABg0lEQVR42u1cOQ7DMAzzWwJ06eo/6U/6Ux7VDB2CAGkVW5dtDlwDgRRoxxZdtte7JEI9QEKUGZCpGD6wN4CdBKEfNTbXkKXjdyXw95ua9T1tDBpFgKpIvIUQvfWRpIYZyb8KEV3fT3saze93h3XCsjlIKkC9FH9G766EnMmXWkN1agyWCKDVcXQinBKQf1cnBzTBrQA1GUmzot4JAHIcNwjZ/Hk1FFhP8IYgcmsInASA9QQLADICBUD3QwAIADICBcD2M8EijC1o0HEEjiDwJwwB8Dccdy+B09CMAsCKnOxHeiUJGF5LZphcWPY2TDIVgUXZ0H6kYykQwaj7n8wFwY6MBsWyD1RNaz09k3E4PVWwnt7RRFiSAvkas6GwpM7hYK3gAshunMzWTpCA+D+W4zGeTgtb0+M8gnUIgxcivimR45WGmVmIroCgdyyJQXx8RIlAfI6UJK3i89mD2nUAMeq2QFL+KggnsBrzBP4obyqQYciPt8D3J0Z+6KJVEJam2D3wAZOAqF9IR4nkAAAAAElFTkSuQmCC", targetHeight:0.034, previewSize:[1.0,0.48] },
+  { id:"roller-skate", acc:"SCAN 077", name:"Roller Skate", scan:true,
+    glb:"Roller%20Skate.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABXCAYAAAD750AtAAACf0lEQVR42u2dQW7EMAhFcxZL3XTLnbgTd8qh2sVUikadiTOOzQf+AqmrasQz+IONs7Wv7w3A5Nf0YXb4e8tuCE7fT0wI4H7HW4fjS0BAd/yfGQH4OD59NERyfMqImPFPdaLjj6YEsG7Fp42CiI4/WmkA6uR0Anisem/nl94DlAAIgAAIoDaAjQAIgAAq1wEEUByAEABVEAGwFUEAZVWQEQA34vIA/iJBqgEwIACh94SoCihNSoqqgNJEQfT8TwAEsB7ADg5ACYCd0mkANAgAzQrACMAXwM4U5AdAAgGwjAA0EID9MGsmWQDsgU2jA7DgAGAhZMv94Rp2GXN/qGiokn5gIyH75gsfDRXTD1REEIBzAVc9/bwCIARQJCIq6X9ICMz/zmqJAJzVEgE4RwMBjIMQAgh8/kAA84EQADIMFmLOdUXVVjSMnEV+jKmClTyShJKxlQ7lQwOgKgIAQAgT1BABgKsgApjcUc06oIGcduSOKUmqopvOETJMyoc+0sw2Jxzu9OxslT+/hK4Oq+f5N1iAFd99YoZU9b774fLiOPD48Z+Qb5l6pxZ7At6jvrQjRaq3uvkEgNcZqt4M4L80CntvaGXasQ5F1dMQHLmRoKgAPHPkzAhYlWJtBMDqfDkK4NNrIOYtOVEA6IcAdHAIG3JAvAoARSm8CACwDlCAYqVnI5OsADYAANbpXPQ9QJHrgHd5UjoryhEVBA1Amn9rVjr6QyN1AKwKWglBBoolBQeg7Ybr6dI+a6LdLdGsnT/Md/WBPshHoq6ohrNG2t1Vorb7Gn5X9jlrizqhvXdDZdBZozNVetF5ejGy7BBNchH+8KjSrI84W4v/gQVdMSP2AwwTMjqPqYWCAAAAAElFTkSuQmCC", targetHeight:0.227, previewSize:[1.0,0.91] },
+  { id:"roman-bust", acc:"SCAN 078", name:"Roman Bust", scan:true,
+    glb:"Roman%20Bust.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAABgCAYAAABfeSFNAAAB1UlEQVR42u2cS24DQQhE5ywtZZMtd+JO3IlDWYocKZFs9Y92VzG9YGnPPAH9gWKu8vV9LTJttJDnrXh5HzB7/lZ2g8jzZTzIrBcqCsIXmX0KRBdCdHkHJZSmvcMA0ATTA7EToArDBvEWBiWhR0x7QQwUxHtABBjiX4ixhtVfkxYQIwDRFhAnsTQgkiFHfsIrC4hnCa17gEgWED0gB2QNiB+QDafgFGFV29k1CwhTiB0QuvtIGhCGhLdzZz8gG8tBDDmSokCntwORLCAXQ36wg1gWEMkAMtR6g/cGaw9xuKur6N5gBJFZwQDcvsEuGJgGEbQjyYwWRVBXrFGZk7GuWmjesRKsoFOkXJmVAhrKCoYszAyXOVF4BV0u27yCRQmYKe7syOEVDqIH5ENSwNuBSCEoB6GuXLICxApBFQUtpCT69GuFsPiwG6I62cMwP9I0GUeZD2xVlPCpN0HLhxEQKUBFuBkQQw6nVhBl8UYNxNETvAVk+0UpCgSy4t4LsrtYLVEguztUYfsIQlNHRkEQNSfdRxRk4UzXoRFdyvT7PQittd7YdPBv7+yMIC+rKKwgfkAYBvNT5AjdzGFNeKasEK/OWgKcDzpSaZTS/lkpKTH9lan/egA459cCCi0q9gAAAABJRU5ErkJggg==", targetHeight:0.3, previewSize:[0.53,1.0] },
+  { id:"ruler-plush", acc:"SCAN 079", name:"Ruler Plushy", scan:true,
+    glb:"Ruler%20Plush.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABFCAYAAAC1+eO9AAABl0lEQVR42u2dTQ4CMQhG5yxN3LjtnXqn3qmHUhcmxr8ZxzIftG/B0sTw4IPSiks6nZfglq9WHixH+v7RnX9zeHtjADgg6usH5wPAWGq+Of5uBQD/S0vZ4OgWPQsi6PleKwDoJykA6CgrVg4PKUORJIUM+FFeGgB0AJoDWwAAABmACgAtgAIAAGS6ILJAeg7wUAeq90wY+SD2fCbIAPBlZcVyGmAW1Aa0rrKmvrmaHkSvi/AyqJPNQRDR4uHfSEXVi2ULAES9EQScb1cXugBAdozHIBHmOUMX5dkOUe5kCOkRF2OiX5wFRL84C2g7xVmA/IhbUlpPcUuK/ouzAP0XF2P0XyxDyI9YhgDgCAAOEsgQAJwAQH4AMGcdoP93AgDHiGQIAA4AoP/CsQQAxHcEABBLEQDEHREAxLUAAGIZ4hDmAAAZAAAA4AwAAACjDZ1vHMFrOPFAjnG0+HfFABC/juNKUvxMnUt58SoDnqWvr7OpOz6zeW3BrC+ja3pdNuJiYVPUZRzSpUvpoHU1jytqtkZWqP9zUdgFRa3qAMjXTE8AAAAASUVORK5CYII=", targetHeight:0.15, previewSize:[1.0,0.72] },
+  { id:"oktoberfest-bird", acc:"SCAN 080", name:"Seagull Plushy", scan:true,
+    glb:"Oktoberfest%20Bird.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABfCAYAAAAXtMJAAAACdUlEQVR42u2dS46DMAxAexak2cw2d/KdfCcONbOpVFWFQiD+5S28Bz/Hf8Jj+fl9TCDtX+SDuD/bDIpfv0gDwBjRA8p/inqBqGr1Z5Tvehpmt/xPAoALIheV/3RHAOiU9SZpAPCx/qcIAAAAAAAAAAAA8MmCAOB8CgAAANwQADr6/ABI1HQL0Q8i5dwGIG+QGwDsAJgF5uwZjxUIxQXZx4FXV9QAYK98k2yIGOA8oMH6z0HY2i+S2QCsgeVUzADA+AAOgADSKgGQhAA2awkCsDOEisu2qdwR7se5p4T1A2AK37/Z2sD12AbglhVABeWnrQOkiOtJWweshUSyAZBiANLVAVoQQPg0VIznva6paCSla2GFb6ak+HjnrAjFO8cDAuuxgNlOuEk98Y5i3UzTCtXrW6KgG4P5I+8rdDLHr6HIXiCmmnW+sAOf73hPhAUAXRL36rMDyFhYlXFBWfN8qQAg++w2PYDsPR3JDqDs+DA6gLbU6Wimu7Cpys5O2i/lq3U3030nXHpqFR1A1d5+ywKg6ihRMwBoS+2JVWgA1ZVvkg3h+53dEJlP0hMgAPAFsALAD4AAwBfAVJtr0QAoyvcBMNsqYahuqE6mfNOx5OyVbtiJ2KzKDzETnn11vHkC0MmV77qWgvIdF7P4YqXf+uVKAJ894F7NfvTqKcL6+4Lv3g6UAmCs9d/6i1wAHHcbZzb/BAD3Bl8dFdAJwt+tVUemtNQA4xqRQiHWHyzFqqirul6epqqm/x8QAO2JIABmvcsnHABOxMDG3l2/EeSEdLY2rP7xKCg/xsWtr0AqQuqaB0S+M/ToDVWy4w512f7z0Z3S9Z5/z4fnTW1n2xUAAAAASUVORK5CYII=", targetHeight:0.3, previewSize:[1.0,1.0] },
+  { id:"shin-chan-thermos", acc:"SCAN 081", name:"Shin-chan Thermos", scan:true,
+    glb:"Shin-chan%20Thermos.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAABgCAYAAABfeSFNAAABJklEQVR42u3cSwrDMAxFUa0l0Emn2ZP25D15US2FQkiNk+brJ9+BIIRMDv7IJpZteDxtFuM7/OSwo6P0MjcYHgWSgTQWaTK+xjUQb7hFquNlPltlgai2iAoi18aIEqLatVwMUuxeqhAH0vqA/z6kKBClmSstJcQcISFahISoBilu0hQhxRaKAPEokM8EMIUk5VZR21QBAQIECBAgp2d2ZYgBAQKkQ4gBAQIECBAgQIAAAdIVxIEAAdIHJDH9NvRXFwgQIEC0DtUAAQLk96Cm+qLRVSCbi8WAAAHSCcSA3FDW2g0kRYE4kAsKXhQhuwvzDcjJBWGKED8CMkaBeJSuFSaPGBAgsSGH5JEUJSHeiUn/LhiXIHdgNt/0tOajK66pGoed11K9ACbQnle0HtfVAAAAAElFTkSuQmCC", targetHeight:0.2, previewSize:[0.52,1.0] },
+  { id:"single-toy-block", acc:"SCAN 082", name:"Single Toy Block", scan:true,
+    glb:"Single%20Toy%20Block.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABNCAYAAABZqmHQAAABM0lEQVR42u3dSw6CMBQFUNbSxInT7ok9dU8uSgYOsCF8AvQZewY3cWZyT4XYom9Ij+cQmDxl/GT++l+T6w7uLnj+5mXKS74Rzq7aeZS7L+MWQLZy2wJkpcQCWOFtU2oA1+/2AQAAAAAAAAAAAAAAAAClAAAgAAAIgA4BBoXEnQsDCD4VAwAAAAAAAJQCAIAEAng4KxjAdgQAAIoBAEAAABAAAKTRsSQAAAAAAADgt8LBAM4EAABQCoD+Hk8EELwdAcAnwD0AgE+AewAAAACUAgCABAI4EwAAQDEAAAiAfjbkAARvyAEIvgwBAAAAAAA3YY8n/sD3ADuibVLSwl+W+cuCawuup0+NqRrekzbGWCny2KVksdw9WRvWVjpbsasjB+/KmdGER3N0Mt+dg+TKmVV7Zd54dzGMv2ov2AAAAABJRU5ErkJggg==", targetHeight:0.036, previewSize:[1.0,0.81] },
+  { id:"sketchbook", acc:"SCAN 083", name:"Sketchbook", scan:true,
+    glb:"Sketchbook.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEkAAABgCAYAAABR0F8iAAABeUlEQVR42u3dMQ7CMAwAwL6lEgtr/tQ/9U88CtgQoo3TpqGBG7wgBnTYTuIiMoyX6/AW6RFTQQy/Hp9evO2MrbipF6SpAlKrmFtlec9INbJ9CRtSMEshBQISJEiQzrYCQooGpPV4ngISpHWgj+UGJ9C44UBSbs22AHBkkp4ECVJnQzdAbysbJEjHIDncLuyVIAWgIAW2ApCUW/0DLiSZBEm5nensBsmOu85kEpKeJJOaNe4ZTr5xQwr0JDALJQcJknL7ynM3MMptezZBggTJ6gap03IzAQhkEqTAqARSYFQCSSbpSc3ObpAgKTdIkCBB+ssZtweTASQokCBBOtMUAExgngRGJtX5OSCUwI4bitUNksZ9lsadgOQbtzEJJEiQIHW2ukEKbCYhQaqz44a0kkWQMg0bUqDMPJzMzLX9L0AQZ1y5Jii9RKsUnxqX1DQWXEuUe0M6oBRfb58pvcqn9DKsKlcGlXy4OfPN/OxNXcOObzKNf3Bt2TPuyXl+t1zHVBMAAAAASUVORK5CYII=", targetHeight:0.28, previewSize:[0.77,1.0] },
+  { id:"sleepy-kirby-plushy", acc:"SCAN 084", name:"Sleepy Kirby Plushy", scan:true,
+    glb:"Sleepy%20Kirby%20Plushy.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABLCAYAAACP84LNAAAByElEQVR42u2dO47DMAxEc5YAadLyTroT76RDbYogcOGsFUHU6PMK1oHniUNSspzb/fG8EZ9IJ2GRv7mz2PYW2F+RCyIBoJ3ouTIcAPErvWsmrO7lOSimB2ABBS5S8LAsUAjf+oGso/DTA7h6sJqMcAD0E8pP+vQMgDFtIjJ8NgC+GIA8G4AMAB2ABAAtgAwAHYAEAC0AB4AWQAaADoAtDsBGB5AWB5AAAIBt/R8AqxRiALTdoDMATNYdUYTFEAAgPi9gEhZDYDNO3CWN/BbaFrWAXVDxsIbtLAgA4X8oxKx+cSHG+xezIEQHwL5tKP4vnoTxfzEARBfXAAQXt6GIXZEFtRtsZ/e7qAEVtaBFh+MHIAj+ow3t/nbb0AAQXwwATxcCQHxhEcZ6xG0oogkHMTbUxAAQTAiA1S8GQOcjPpRHMCEA7KdPO2rfAGA/oqzAfsTFGQDiCRkA4iygAIuzAAAA2LsjAgAZsPe7owAQD2ScgInfmmYOEG/OsRdUP8VefULZ7wUf8uAgvlzskP+S4UAm8GNMNfcDdrYR6yX6fwBsgNQ+iuKFhS0VhETg2vsBPpOPzhytL935wT8TAre5I2YXGeGs7vr4A5rUhvLtwfgFAAAAAElFTkSuQmCC", targetHeight:0.18, previewSize:[1.0,0.79] },
+  { id:"smiski-keychain-plushy", acc:"SCAN 085", name:"Smiski Keychain Plushy", scan:true,
+    glb:"Smiski%20Keychain%20Plushy.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAE8AAABgCAYAAABczi9lAAACC0lEQVR42u2dQU7FMAxEe5YvsWGbO+VOuVMOBSyQquqr0EwSJ/ZbeAlITzO26xj5eH18HotE+o58imP1sPzjP4DKCVa9RAHee2j1QaTo8PJJabUhUiR4+caO1QvA3gm/dIS1fA7s9YtGQrtGXkWFPdRWjaJYtzQ7Ke4vNW4FbxVwZkVlVq/mEqBHeNMAKj9cFw+Ut3JfuFt7spR9vVRZE/V5Vt3w3OdZdcMbaO+qG6o+bxV2auHw1NdNt24E1Q2zbiR4yQpedRAZeAtZN4plgbcjvAK8dnjVWSTgLaBA4AHPZsYXER4FYxd4BXg0yd3fNKLBy7PhJRpkbapSyHexh6Fm87yEZbUHoEKV5enRbGMA1bFuwaLPdos+eeN8d/cPggnbTs6NUartEICRmuTuALGrUKGxq6A+7CqoL+KzY7ceEbsOgleJ++aZ6irkPezaGR7QGnMeqnswQEV1wuSZhlgY2WNZ4a0DeMK4nnwnjOyBJ6gPywrqA56gPizbYQwPtMZJMpZtBAg8ASDwhC8P4AlVGHiCjYEnAASekAOBJ6gPeMI3MPCE6gs84NnBYzAAPDt4WFeAx5ttY6vCZpTwhYH6GsdT0Rd9ygPH5aj7eU8O0V2PP5WWtdriQFVDL7T894Tg6oBMzhy2nBecbbXfcHH3rKcalwUzCl5rcSmvjS6IzoD37rSqaR6aGV8h9vfsCoEZagAAAABJRU5ErkJggg==", targetHeight:0.12, previewSize:[0.82,1.0] },
+  { id:"sneaker", acc:"SCAN 086", name:"Sneaker", scan:true,
+    glb:"Sneaker.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAA4CAYAAAACRf2iAAABi0lEQVR42u2cQY7DIBAE85aVctnr/Ik/8ScetXvYKJGXxJHB6QbqMJdIQVYX08Mwsi9f1+/LBJE2McyzzyB+/o1SiQQAnfjDgJhd/McIAOjEt4Wwkvjl778AaDztlMYAQEMUAIy9+wEg3v0AOBjREUAAQGc/do3ZKOLnjgAKADTeb5kFK3m/ZUO2KoBaMe5xlX1bI0YHcKbwj1kQT+pL2nm2vFknVQ4K+R0QM9739AbU+lwxIoBiFNEhK8mADqemU05dKzReLkEGmFgZNUBoYwAQn6qwILc64NZ8pYnFtwYQE4v+sg7g+QsDWMFydm1IJfxqoj/NAuxGnAXsfHFXzN2O2IYosmIbopM1B5BevP4Tm98R/YAN4ddGAAJRPn87yvlcXAewHRMAFFBRQ8buFxdiAAAAAAAAwNoA6AEMANAFiwEwMDEAQDaIGjHGhwZXEXtTrcRp6Zy5cK/vtCGoyVCeOfB92JIqm/TfG5TqLxw6DEXSTry7xqFvUIz2vaCoCJSPvJ/baSM1r/MDy6Py8qOwk3wAAAAASUVORK5CYII=", targetHeight:0.163, previewSize:[1.0,0.58] },
+  { id:"soft-football", acc:"SCAN 087", name:"Soft Football", scan:true,
+    glb:"Soft%20Football.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAnCAYAAADwxU3sAAABF0lEQVR42u2bOxLDIAwFfZbMpEmrO3En7uRDJZNJ4cIef2L0JNhCTSpnFx7GoOnxfE3Bq1woS/C/vhXtgewHsH5qvqnqQgwCHIAfFWIjCyiOwPdKKsN7tNdA4EPIGG20n4kpyy4gI/it9SKVAOsAvJuI0TI+XDQRN2IRxM1/ZUoBZXD4y9ngLqAC/p5IAr44knjLEUtgsRVLAL5YAvDFEoDfvi4JAL7TPgH4YglrPwLMUQKbLPGizLcd8Swg98WzgOgRzwJGv1gC2S+WgADxPSQEIGBc+CzCQvBr+wBeRQXnxkeaIRDT8MA+w33+rm9JtGofqhsdKlnvhNoJFk0O5XvpjgnXyhSxP6xkgddjk95exNXMsNfqDaGlhCmQY3XVAAAAAElFTkSuQmCC", targetHeight:0.1, previewSize:[1.0,0.41] },
+  { id:"soft-football-2", acc:"SCAN 088", name:"Soft Football 2", scan:true,
+    glb:"Soft%20Football%202.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAsCAYAAACaAr0vAAABWklEQVR42u2bMQ7DIAxFOUukLl19J9/Jd+JQXTqkVdukBPsb+IOlqBP8Zz4umLLd7mWx0F3YM+rbd939Vj+E9hrPSqJ/E7M1COBEllfHIIBdSIDgLjZE0dvDVgSAFr27Da28ifYImRmAJBX96j4g2QFoctFbVsH7Ck4JYDThf60EObBNyQJgBJtxBcZsB1dQ0eWjUfjXiBKfYoMAUHwgANoNCIBQfBwAVjd/Hugx6ydYAcx6EABWOCAAtBsgANoNCADtxulKk3+oEp+G0m4CLnC4yYK7KGg34LtjbrL+WS9HXRHMemDjVqFQ2H4hAuiX7U29ogWwGclEJa5e7Y4rwEHajFVNFgB2MjNspooGDaDVB212m/EG0GOANsumGgXAIytspPodAUADskJGqd+jAChiUIDVoBuoQbkkEh1xKmvouZZkokc9T9Is81vpgV7KJBv9iepRSPa5PABw52EPSbPmAwAAAABJRU5ErkJggg==", targetHeight:0.13, previewSize:[1.0,0.46] },
+  { id:"softball", acc:"SCAN 089", name:"Softball", scan:true,
+    glb:"Softball.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFsAAABgCAYAAAByiw73AAACIklEQVR42u2dQW7DMAwE8xYCvfSqP/lP+lMe1VOAAG1Rx5VGpDIH3aPJYknb0vIWH5+35Ou4sFLuJdOPaU+w7oNWz/QHZAF8h9YDfnsn2CTgv8BvCzsD5J/WsRPsrJBR6IQn3wuuVg12Lwr62dPTw27FIU9TuWoGgQsatBVtAwQuaBC4oEHgggaBCxoEbtcBtoWCBoFrH+PWMNiCHuDf2gdoJzu9i05vJ2dgC3DQBwjtA1S3RRFUt6oG1a2qQXXbgYB9tx0I2HeralDdFkZQ3RZGsFDq1Ytgax+Te27tA/Rt7QPsSoQNWol9NQxbv1bZwnYJu0b7J2zwSVLYwt4Xtg81MGzVDcJW3TBs1S3sPWFrJcATpLChT2N+WV8IW98GYftuG/jgq28vgq1vQ4d09G3w+JlWMvFQvOezwQPx3hJbfD7bQgnfPFDdE277emcdvMduSAB4h323LNXUYQEGuyRLZdBOBoCOC7FFAr8Q6hKmn82Nu4iBuX6HamYTK/ubQr6cOGw86MACGAbfrrGMMNJ5bgEMw8rX2UYYwz+3CIYDJnh/DnB0ShM0O6emCZofd9UF7Wyxb0cNdoGdFXrbGXYm6Pj009VTTvs7KDoDbLqA9lg8yzfTBOry3UYV2LP68p5of6lgj/bxdPPXsw627xULYFXY//HxlnVPmWG/qvCefC/pYZ8F3grsowTsVlnN1WD/pu5WCXQl2I+CeWRs6c6uLxH+4pNfm7b1AAAAAElFTkSuQmCC", targetHeight:0.097, previewSize:[0.94,1.0] },
+  { id:"sparkly-rubber-duck", acc:"SCAN 090", name:"Sparkly Rubber Duck", scan:true,
+    glb:"Sparkly%20Rubber%20Duck.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABYCAYAAAAKsfL4AAACU0lEQVR42u2dQY7CMAxFOUuk2bD1nXwn34lDDRskpqIDpE2+k7yFJWBT4dd8O4mdXMrP9bK4+ca6Pn9Vp9vd4m63f8wBcL7T/Y3Tu4Pgbf/cDAB1+n470QwAGsc3g4DUiCHwtosh1L5pGZweIsefCqF2eLsohczg9K01B+CC/NiF0vKtRSsAdmCCYi+m+JZYz2UQap2/B+BdJuIDSUsXCLXO3z7QJnFidwi1zn9+oOP4eghHnI+dsID3/AUJEcwRePvFc4TR07/h48HjA84SSREAxBCQH7EUAUAMAQBiKQKAODUFgFiKACCWIgCIRwEAxKOAdSDxKGAmLB4FABDvG7AXkAQAgVgsQQRiYRaEDIlnwoyCv5vp1qDUZrcHbbs8ykJZfW1q1DT7zVIa2Lva2c7qrHz1I/U84jZVR4b0fcLBKNACMGKBvlPeyNX1nfIrl51HBgCrx4TIAmDl7MhKorMiVpUkywJg1QAd2QCsKEuREcBqILwkPy3FiQc5DuuYOVhHGfC4Gp8MiJeBj6uZRaaGPi/IGAX6A5uCWKAF4GREAJDLEADEMqQEwB6yEIAzM9YCYH1ICMAAoAUQANABmHG1dCgA7BEIATgAtADYJRMCmHkTf5gNGXbHALDuYpwBQB+EA/0nDU1XnsJETFyaAgBxHxkAxOWJABAX6AJgkuro1gBiJtlRAoiDaZ6Nmm6OtiFjSSqvm/cLZwTwqda2BBG9mrUzVkSorzlMcVSBKg4c/fM115Y/zvmRXFKarSylxQWgXvZPsJJfx5upPyDDNbnd7Rfur4WNVqNYVwAAAABJRU5ErkJggg==", targetHeight:0.08, previewSize:[1.0,0.92] },
+  { id:"tall-cactus", acc:"SCAN 091", name:"Tall Cactus", scan:true,
+    glb:"Tall%20Cactus.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAABgCAYAAAB1ydDiAAABuUlEQVR42u2bMY4DIQxFOUukbbb1nXwn38mH2iZZzSRkMDD4/4LCUppMnr6/bSZAefz8lsHQQ9jhs0w8s/R+QZ4/7oGQ1UBRkCmonvT4YNgKIJsA8h5vrVbnGLcodBeM36HQnTBhlbKBbAZINlADyBYA+SiQLIJpVlu2Oq8m2Q3kTEC6GMh6gCRBIe9VyBNCehSyBCDtAcpQyJhMTQnkjEDK5KGvaUPBfFUJkaowkG+FKtXGAHQaJUhDH6vtAwipzslLDAqdXrUZYLxmagMD8XuosKSNJWX/w5YlZVWFjMnUyPK3qwUaTR96KaRolbL+YAj3IqZZdgJiKHl5V8jYRkdh6EWol8Tm6EB7yd5NjVZHmUZHdbgymFrZgJzJ1FUg3UAND+0qi4wOtIdkV1lPynSburHIR5c+dHsqPFyRa2tlS5mwpYzOQ4bengot0IRNIWVrjPBtKsTZj8v9DsTZj25TGxMQfOJnHogbHh0oHzWBlGHaoyuNxkOGPDYY3utApk3ZgBx19HSqypSpyhAKWcRDxuSh7LSFgIRplmWmLdwYM1QSxEWT2kaLZN4NstGbVCO3p/Qiymz8Acw4G1nX3jVeAAAAAElFTkSuQmCC", targetHeight:0.32, previewSize:[0.37,1.0] },
+  { id:"tarantula-plushy", acc:"SCAN 092", name:"Tarantula Plushy", scan:true,
+    glb:"Tarantula%20Plushy.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAnCAYAAADwxU3sAAABQUlEQVR42u2bPQ7DMAhGc5ZKXbr6Tr4Td8qh0qWSZeXHJmCs9A0MVSuFfs+A7cDyen+WB1uubDofZxFm/ZoUn5Phc9bC0tMApB0x98TVmBis2vr5R/5Lp285GkBSOG1tcpBe0gn8Mvos/M8RAHKw8LOZ3Eltvasewc9BuAFAfKeUhPjBEFp+JIjabWYAEN85Ckg9wVHA6g/eFbH6fS1pAXDYGlQLSD/BteDoC4QbVAsAEBwFAAiuBRRhAACANDQpALaiwQCIggFb0t+1QyIKYiDUL9jrTgQAOENg9xNcF676fRDK+YSsacBCOMMo0DYUIR4AAIAFAuCVpdFW9G5nNEIanwMsW8GxxpOwx/AFQjdeynlOf3CYa7gRjRxN+tuO6BlmxHpmx0Y2UWlGrR4FYOmc45KLWTW5EE47PVn6dOv/bYtQKsRRsK/KAAAAAElFTkSuQmCC", targetHeight:0.12, previewSize:[1.0,0.41] },
+  { id:"telephone-booth-pencil-sharpener", acc:"SCAN 093", name:"Telephone Booth Pencil Sharpener", scan:true,
+    glb:"Telephone%20Booth%20Pencil%20Sharpener.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAsCAYAAACaAr0vAAABNElEQVR42u2cQQ7CMAwEeQsSF675U/7kP/VRcACpqhwKruJNyRxW3Fp1x942pO7lertfElSfstdvTTrnKdTrwGVl+vJBNjuQXpW+BPSGURyQe/LOWZ3jRa+ppTIKgBo0XamWmTVwPRYFciRe6sGK/2d9fa/LiJbZVaIAykmjZURZC0TLfKq9XzTtAsD8/t3QBFAwKEVNAFR/chRR/QMB4IlHEENrAJgiBED1A2BuABgiBMDTjxgA8SNcDQNggHUAAAAAAEwBAAAQAACAAMBKGPFn3DzvCwFAfB8AgDiG2JARxxAAxDHEpvxAAOgCMQC2JgU7Y9tXEzFFDIAYEkaQN5SGSUnrgKPjqJHJxqiWzcyxOUN33ryWjbwSRrkdb70Htc8Own7sStt0pkUnZFC/rwa4w90PABMkQ5PTC2oAAAAASUVORK5CYII=", targetHeight:0.045, previewSize:[1.0,0.46] },
+  { id:"tiger-balm", acc:"SCAN 094", name:"Tiger Balm", scan:true,
+    glb:"Tiger%20Balm.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAD8AAABgCAYAAACqh6r9AAABKklEQVR42u3cTQ6CMBCG4Z6FxI3b3mnuNHfiULr1py0SNNL3XXwrEvTpFBmIbVku13LC1Huik7rlPK0DrZNm5wNiQ9YfZjd+nSC78CH+/KlkfOzBr+LFixcvXvxpkmT8Kl48E1/J+BAvXrx48Q18infaszq8SsaHePHixVNudbPhu8/0BHxzAGbu7oZvcmducIYDQKh68w5AqfrbGUCr+kP1aVV/wQcZn1aekyDj02tevHjxSHwRL168+MlTxUPxYeXFO+3FixcPwicZH+LFi0c81ooXL168ePEQfBEvXjyivxcvHvju3h886p+PCUtMNl3z4sUD8ZWML3R8Upsc0gDEMtjueepVFj388/7VZ19ZEcsHe11vGZD8s4oetsv5NzLaAT0Hxw//TjcGG+9jdYD+nwAAAABJRU5ErkJggg==", targetHeight:0.05, previewSize:[0.66,1.0] },
+  { id:"toothpick-holder-with-toucan", acc:"SCAN 095", name:"Toothpick Holder With Toucan", scan:true,
+    glb:"Toothpick%20Holder%20With%20Toucan.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAA2CAYAAAA4T5zSAAABcElEQVR42u3cTa7CMAxG0a4FiQnT7Ml78p66KGCAVBCUNG3jn9zBN0c+xXbC65su19uUOLKIy8+Yufj6yLyIAGBX/FcUgD6ZV6IA2AI8UwA4L6UCYAagf/932Yqir5el8el304qit5rlnq8bnn4334KM/f8FMkeYBZkPYiHa0Egn4V8RAM4b1O7nQGaAKcIcyA6gAMRAAMC4FQFw4rmgANC/p2+NAHDsVhMGIuNevzfaEwIA42sKAIwR6P/GGxIA67OAFtT4S5f7Jz8aQO/+zxZkDDDUOeDzt91vUQCOL7gabjZDAhTnRU8NIEEKnxJAgxV/uQlJdAAJWvx/KAKAr+jKn0uaApRBAJov8ZgBxvdJfAOMISi+McTUMjgqrxQoeMVl368eLV9WLqHAx0OsPcVKgc5PS3sBxgAAGKcAwDgFqP0HGgqA35fsFIDYbz8CAEpugJoZ4/7gOMobMrVYADgGAsDp/NkFRDH7t7m39foOAiK046BqxD8AAAAASUVORK5CYII=", targetHeight:0.07, previewSize:[1.0,0.57] },
+  { id:"treasure-chest", acc:"SCAN 096", name:"Treasure Chest", scan:true,
+    glb:"Treasure%20Chest.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAA+CAYAAADUHB6/AAABiUlEQVR42u3cTW7DIBCGYc5SqZtuuRN34k4+VFMp3kTGBYz5GM+7+FQpjbOYpzDjnzR8ff+EQuIr6ZX8/pner8WTY0hjzn75V/CtIvkDaQ8FvgiQKwFacgQVAZgHUBs3SP+9QYlQs4ri0wH2ZrwZibn+0/LmZAiitJ2ZBrAOseQ21nvgExCWWC1XDt6cJN8JA4C46QMg7i30gLkwEYC1UGIvQKaAYxDY/8VNnO1HmwiAtgcEAETN1/u1IOlf/dUxlEJe2PMB0CYAoL1uBIB1gEghtQBMQAD4BuAi3MARtAeAQg4cQQEQngH3ADABDd7/vTyYBQAZA0AhAXjWBAQAAADQgIX7PwAAAAAAAH4bMAAAAFC60fL5tRwKeSMABRY1YAAWAeBGixiAVTD5RnxpCgJhcgMujaFAiAH2vsAzQEKAo/8bR0EFADVnyAmkvgloBEAtTgJgPkArUPI2gqoBeqGsbHW55UTMaqKRlZOeCmAFwwVACWSFHuMSoBUp39gLAgBzVthRTj/nF2pQRFp9MHN1AAAAAElFTkSuQmCC", targetHeight:0.1, previewSize:[1.0,0.65] },
+  { id:"ukelele", acc:"SCAN 097", name:"Ukelele", scan:true,
+    glb:"Ukelele.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABPCAYAAAAUYsDbAAABz0lEQVR42u3dQW7DIBBGYc5iqZtuuRN34k4cKt1UsiLbccDMP8BbzK7Ngk+8YMdKwvbzGxom7SYw30/LP+e/KSezh4ks9PMAV4v/acB5AKB0mLxiymq7XwxmiZ3iGeDObhkex7r/VihTA5SBxv0OGTE/U2GsBHCUqzgaQJl0ZEdgAMS5WjE/tdcjAMyYKvIjxrj7h5EF74NBfsRHXPIjPlEBYI/xNQD56ZOp2wCZBeuGEMmPOEnkBwAAyI9TAK5+xQDkRwzA8VMMwAIJAei/zUT6r51A/50CsDhCAPovBqD/hp8NAOAQgMUxyg8ADgHIj/FnwwA4A+ACzDA/RwAsDgBrPRsEgCMA3oCN8wOAMwAWR/xsKAskBOAWtNFHkGcAXIAJ+r8HYHEMH0kHwEn//wE4for6D4C4/wCI+w+AuP8AiPsPgLj/ADgBAEHU/6tnQyMoWoB3DO4VdcjPVvGVZeyMh87/W+N3R79/fT2LXZGfJwDOdgjJ+nD+7wVwtEMy/dcBrJyr5A3gLFdp1fyoAa52SV4hPx4BZnkfSTMBjIgRZgUYJVdLAFz9ptkQ+ZkNwMsROAKgBQkAaFEAEN7TSgDodkeueW0Wt213NP+a7As15vLMjB4dfAAAAABJRU5ErkJggg==", targetHeight:0.053, previewSize:[1.0,0.1] },
+  { id:"vaseline", acc:"SCAN 098", name:"Vaseline", scan:true,
+    glb:"Vaseline.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABXCAYAAAD750AtAAAB60lEQVR42u2dSw7CMAxEexZLbNjmTr1T7sShYAESQjRNm9iTtm8xYsOm82LH/c5kt/t0QKW35vfv0v/mr/+VJDuWEcwsGZNfegQrFErkilUbu0d5pcKGBZAOZnRtZaRRAZzR8NoKmVvgtBr+QH8rxQUApm+vjmYAmO5cESXjM+b5T1MYH6tUApAwKB4C5oshfADQdkQQJqYc7XQEAPF5AgC0AgAAAAAAADAFYQgAAIAAcFEAXIgTTUBUAAAAAAAAAAAAjKEAwBAAAAABAAAIAABAwbckJ4wAwOUB0IYAcM2NmMfTBwHAPjAAAN4REANgHwDAtQGwEYsBsBEDAACYIjoTBsAgADgXENwPYBQVv6gNAPGTcQAQtR8AiNsPAMTtBwDi9mMLnyzDpKD2AwBx+wFAvHINAM6Gg/r/EgA24qD2A4BBAbAPBLWfEgD2Aefxcw0AbSig/djKx7sxzbn9rAGgCpxXv1V8vh7zHFd/DQCqwHH1W2WCBhOR0+qvBcATc06r3zZkyACh09xvjSE+GLvzqqd1irECQkfzbWeOGBA6mW+NSXpMR43mW4coQyA0mG+dsiQzs74+zDMzaurjbBMtZ4w84bPH2nZN245I0c4YP06m/FFizb+Dmk+RKb81c75F+WfVblGKPvYnwjbTostXCiMAAAAASUVORK5CYII=", targetHeight:0.063, previewSize:[1.0,0.91] },
+  { id:"vintage-wine-bottle-with-pink-flowers", acc:"SCAN 099", name:"Vintage Wine Bottle With Pink Flowers", scan:true,
+    glb:"Vintage%20Wine%20Bottle%20With%20Pink%20Flowers%20.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAABgCAYAAACe/mvhAAAB/0lEQVR42u2by23EMAxEXUuAXHJlT9MTe1JRiwRBoBiWLVFDigvowKv3md8RVz4+Pr8OoqEymX0eG6ycTLPAyQVcyQJ3NOAkMxxWwMlvTtUQhRnaGTi9gSmN4sDJ9K54mInPMFjg8NAylsBJo+pGQjka+m64qzfDoCdGvWeGizBkhvtLIWarYNthbRfq3FJ+vGcJpwR5Vnvg6m4Oh0ZcP/Pf1HiCk1OoGY1Yq7msN2mFJ+E4Iiy7q5Ax+OVmjMnsaPJWJbB2fg84Ob29ZoGrhaUYwOANN9suXHOO0XRdcy4VHFP1KhtOvSQ4owkzwYQJB7Z4ZHsOK6p0tFo1shCimnDYCqxEjCxPOGV4jA1HgbHCwaMaI+A0MxxWw2lmOPpoYsHpimJowWnE3LTAIWqoW+Cu2oNkgxvxaAgcHlrDhmPDIRJOM8LJQ6iWj6/UcNqYl5JBz7XyLo3YvFIbWKFM7oSlDhxuECmZtPpRXSUAmIdoRIpNRJ7uLUo4ZJsUuZ8LgbNuljRjQdABPdetmuH05VYgnntg+i0wt8sELCXs8n/9LFzIXRELHALgzH8vhV1kyQyHUThsuA0XWLHRcGXDRcEdG85YEKknxIabgUNmVZIa7sgW0reR6RGhpa36l4f0rc6tXqGlflq1/DDds02fhXL7EHIpVM/yEB3mdm3j217AHKbcWfJwjwAAAABJRU5ErkJggg==", targetHeight:0.4, previewSize:[0.41,1.0] },
+  { id:"volleyball-medal", acc:"SCAN 100", name:"Volleyball Medal", scan:true,
+    glb:"Volleyball%20Medal.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAyCAYAAACj3t7EAAABhklEQVR42u2cMQ7DMAhFfZZKXbpyJ+7kO/lQXRopapWEYGzA/cOXulRK/wOCMWp5PF8F6hbvVHef6eq7ME8v+pjdBGIAsI/4phBHASBKz6CqSvM3VQ8A9eKBsgDpNX8TzQJAyjTlhcrOkYYCIMNoudVVBAok0fsgQ6QcPTwlLD0/WRA16u9mR7boNwfAk42f+e4Y+ds4cnr2Zgb9AwAOaL74FLoCgJZI2qxoUQFwMgBaEGEBtOSSgggJgBcAIAURDgAtZP7Z4Y4nBFqB+b6ZV2C+c3uc+bCVPvqlAGD+IPOvABDMNxdJryRR7yeNQ2C+7t5hv4LSNYeC+TYjbfUoHOY7LwTM6Hbq1+YYTzplprjwH2n+iKhiodLsGY0arFVsz/kCYJgLAAAAyQAQAPh3QeYXDdA9AIwOyBcAofz4n4QBYBEABGN9AcBYRwB4ATuPo1H/OwBYTEVhaicARvnJCwDdjyMARL8zAES/EYAC8/0BmPwLCKQHIG1JUfcHA9iyIe3GQQa9AX4pTYcG7JPUAAAAAElFTkSuQmCC", targetHeight:0.05, previewSize:[1.0,0.13] },
+  { id:"water-bottle-white", acc:"SCAN 101", name:"Water Bottle White", scan:true,
+    glb:"Water%20Bottle%20White.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB8AAABgCAYAAADl2qktAAAA3klEQVR42u3aMQ7DIAwFUJ+lUpeuvtO/E3fyodoOLFVoKAUbxX/4IzxBFIKiL7f7QyZFX8FBmmNGoTqxdQQz8PckpROcho+AU/B/4SFcJ8E13Tgmol9X7wHX6Blui9PE4YCjhVsUrpF4icTNKfqJwxEX4hF46DMHceJpcCOeEgfx3LgQJ06c+JVw2wovkTiIEydOfMX5vgUuxIkTJ078kjjS4oXbTnz1JZJ4Ohzb4N7/ZTQSl7R46LYj6pO616uWFxfiUTjS4l6HTWn1XtXj5npWN67FavyQVhv8sHT7BMdh8Bk2xOcmAAAAAElFTkSuQmCC", targetHeight:0.25, previewSize:[0.32,1.0] },
+  { id:"wheelie-bug-toy", acc:"SCAN 102", name:"Wheelie Bug Toy", scan:true,
+    glb:"Wheelie%20Bug%20Toy.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAA2CAYAAAA4T5zSAAABuElEQVR42u2cSXKDQAxFOYursslWd9KddCcOlSziShcFGBqpJey3+AsPC/wfranbTI+v72lD8iv9kyxeP9+b0DXtmT8fEBCCAOhBAEAIAmAnAChG+gOYTwozAQAAlASAHJAMgCqIPuD9ALSlqK0AMcyPB6DNXa6N8Rg3CEBb4VDtFADA3Z8EQCk3awAg6SYBWDZdgCjQB1CGBgGQk6NoIDgCkMf5IRwQnAD0mk956gRgviggXACgDgAIRQUAAKEAAEJRBwBxBMDIojMJmzMEzO3oA4xQlN8JGwk5fxZk5IN7HU0ERPCm/OycGyrB2Bs+ajaAiBLVVmC0qmD80Fx29GI9w5Ae+J4Gm1+moIi86FcroOdHt//S2QoVz89tAVQvdv2SCSAiHHn/aA2+FssGkAHBDhpvg6/JLW+NiqGfIOs5tDAykX0aDIkEMA1e9neVRAHAfKcJAOHnhitAMdavbO0BgLmOPQwAkps2APgnXY3uA2i2/ouRs7lTSMI1BnFCGbofQoY9E+kujZhuaNjIoBoAcVrWnnfcLR+xM3pnKXqHSV+YXu6ozFtt773bqYirG9xrW4KYvtAPB5jrBSOD3CQAAAAASUVORK5CYII=", targetHeight:0.17, previewSize:[1.0,0.57] },
+  { id:"white-bear-with-rose-plushy", acc:"SCAN 103", name:"White Bear With Rose Plushy", scan:true,
+    glb:"White%20Bear%20With%20Rose%20Plushy.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFgAAABgCAYAAACZvLX0AAACRklEQVR42u2cTW7EIAxGc5aRuunWd/KdfKc5VLupVEXtDAQ+E+AtvGWSN86H8Q/H4+PzWNj8haU8w8pgn4UW32arA45fL+wNL2wVYM9mowHbC89ogVLibSXrt8CVQS4FEBWfW+kfFRchuAjuj6UBtosQovN6JaB7rhsZgL3DQ5oI7F+/1XtNUwJWwpjFXAXYgNtXi/HeRMAOVABPDRioAAYwYRoaPO6gAeCEozKAO2fUOGgkpysNadCnK4OwTAvYCMv0+WBDe3MqGniwuCYXANYXPYkgxICDKEJftgcwgAEM4M03OgCvGkUcxMEAnh7w6rHw8AZsZ4MD8O02uNoOd+QBwPeSh1rATvSgnzJCHsSAg81NPye3s/ZWT46qpyhnlgbvMTHaYzJzFWnwR5/pqi6AbXK4rcOQxZBbBNwmhOvZX0npNGb8My/MVNIbyFdgncUcmC9YtUQGjge/N7wwATCjA8J4G8DiwwyAxVk6ACfEwVxhkHDQINwSSgReLEyFMsKVCBjICcmeXSDX3F95JSUQJenKWN27LqZo/Y1ZbT7YFoqVUwqdO1eV/e6ADwBrATsSgUQM7UWjdSpZJnYEHABeoOnvCmBb8DR3bkugP3g2jQawWEYYIRBDxnvFkPFesSbjveLTH947GDAlJDFgyvmNOow8DATM5gbguQGjv2LAgO2QQwawOFRDIgYCZpMTSwQykXDQQCYaU5bkIsRVaC6lE9fndr/5r7gNNaMmF4kvV3xly91N2ZvW3Rt2AHxuq5/ew9T2Be2pkZ2shni0AAAAAElFTkSuQmCC", targetHeight:0.22, previewSize:[0.92,1.0] },
+  { id:"white-high-top", acc:"SCAN 104", name:"White High Top", scan:true,
+    glb:"White%20High%20Top.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABcCAYAAACRILDuAAACEklEQVR42u2dS27DMAxEfZYA3XSrO/FOvJMO1QBBACNogvgjDym+BZdBUj3PkKJFdbn9/C6Dot3DNsRSMfZ8yO/RB4X/A+b5fQ0Aj+jCaADQApgOQkYADgBUUB6AUQXpAwWggtoKKAvAAAAAAAAAAA4AVFAeQHolzAAgtRJmAZC2P7T3TVdHBSgAACRiLCh9Z5QqCAAAAAAAAJAdAEmYnXC9d8JT7AVmAtArALDgABoAUMBQAB4cgM0OoCcIzwRlhvcAqa1pJv+fHkDWxXcAUJ4eBmDJAXh2AJ4cQFgIFexnXY62aEBmLz/Dq6KC/4cuUav4f9j2RRX/D1uqVrcfuRoA8LlikgPoxcNHgwDAtmt0LgXQWPi39nSaReH/YiiV6/8QSRz/F5e2PP3iaorkK95tk3zF3VfsR9x9JfmKkzIAAAAAErAwD/D0i1XA0x8IAOWnYD+A/Yh3xdiPWAUAEFdD2I/YhgAgroZoPwcAgP8DAAAshrAKAoB4H0ALQtgPQgHiljQAAnRDARDghQyLIjobxGGsQAezgCCYQeNYongAkLOh4ulLpmPEo6/ZR5T8zTDE6/+zDzt3nO2eCD8wn9UubLt8/fsyXNZx9oSiXfB7T7+upim364PC1It/C3Rroq/8+ur7GlxhPXsArJPbt4tpEa4D2PB32dWKPSphC7aQI6AMvfhpmXDhRuYMP8t6nvEHJd0+gd04Q4cAAAAASUVORK5CYII=", targetHeight:0.164, previewSize:[1.0,0.96] },
+  { id:"white-tiger-plushy", acc:"SCAN 105", name:"White Tiger Plushy", scan:true,
+    glb:"White%20Tiger%20Plushy.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABXCAYAAAD750AtAAACB0lEQVR42u2dTW4DIQxG5yyRuumWO/lO3GkO1arKIpqGiBDgM/gtvOqi0ffwDzYwx+3r+whs6dfsbpLfcAQHcD5YBoAWwHn3CABMNLsAMABoAeABYgDkACEAkrDAciH+p8vfhuUHVv9/D0hPqqNhXoLw71sCgEb4IV6A8G0GgMoezznIADB5xROCKld9Hix+dwg7iX9OttyjIkJ8MYTddrMqCwvAg/gf5QTEF0NA/L5mEQCYU/GbvICKRwxh9SG6ZwhpNwB5IQDVrWtWvzgkAUAMAQBiCJSeYggkYPFmjfAjro4AIA5FTLnELWyEF+cCEq7YC2i0ASDcqncHIKr4LgBEFl8OILr4f5UQ4jsDYBejsTYRQK7cPJQsUWq2Axi5KvMDJEQvAEAMYRXEyhR2RAEgHsoAwMFIkspEeEaI2lx8QIsaXXxEsbRTpVUw6ah6TdsAGAPvCLT0cQwwT0VvuqzXu8lmxHftBQ1DeC2ATHzXAkB8cQ7YvnvpGUDoHS0AyAFxhigeAUSq/xMANgpD1P+bPFkWbpgOgE3CEOf6N3i0L+o4EwAAiA3AALCBFwAAAABgHwAAABCGFgfAbtjBQCazD2Aov9xghnNBm31BI7H69W9HJ8TXvx2dFgwpNlv8kQBWenZM8hXVGQB6gci3108klMy9+LMAlL5y1/LWxCf3Fmb9v7fsB9wYHxqNnQ0cAAAAAElFTkSuQmCC", targetHeight:0.25, previewSize:[1.0,0.9] },
+  { id:"wicker-basket-with-blue-cloth", acc:"SCAN 106", name:"Wicker Basket With Blue Cloth", scan:true,
+    glb:"Wicker%20Basket%20With%20Blue%20Cloth.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFYAAABgCAYAAACHdYVHAAACe0lEQVR42u2dQXLDIAxFOUtmuulWd+JO3IlDtZtMXQ8OYCOkD3+hRTNp6jx/PkIgN7y+vgNIyG/EQ6TTz66uFwVmPkGMBcj58D4h2Gugb1jp5u9lS8BeoT4Fc/yMRLB/w36U2szU6wmqFgQTuCsN/5kjAQKsTPrSU5XrAezMSSbN+ltefDUZ3Mi4KlgxmrGn+K0HtcYV7ceDWpccLTuqdYq/76jWKardVa3qqt1VreoZgtUX8VSYVskQrIaeOAIbNUbRzjagOomF1ZaSXq7NQhUewQ63A2gfI9j/tVCvG5hDfZb+qnSNy5TpdgcbAMBmFLAZBGxEBRsJdk+wAQksysQFDTYQLMHCgI1gYKN3sJlgCRYSrNBj198xgF8gRIIlWIJFSQ0JFrAeS7Cb12Hh9ryiZQObdWrIVRfg9jci2ESwzqtwHg4YX7XJp9ME+H7t+L5ceO0cYiGCWYo9w5gd8ppUfNEAGwsq8xIJ7XysOIbZqlqVXY4dgNb8M80AW3t4DSLQXJjk1IvxV15T8iUBBfpU0Y/Bpou7LIazuSXkR09D+qRYRtlGmvJlQlWyEkIdGwSrrVqCHe/FQrCKq7wd8lMTS2BWQLCYYANhjE27aktaxgCwtIOBRfVPzcSMBzsVtRMsjJvbPwSrWIQhWIIl2C3rAwSrXIu9AsuijBJY5rMDdnhbDuIybhxfan2kE6PRAlrAUrVKYFmUIViCXXpRQI9VVmvL+VjCu3k6kWAV1NoClrnszbO0Pa2QjIFgaQcE66pvLPQ28DIa+8F6W84ZjY3MWg2/n/6F9PI2oN1L23sjUqWRAqplCeGRIp7ya1kdbM16ekMaPqur5+sHzQcrWWj/9NwAAAAASUVORK5CYII=", targetHeight:0.35, previewSize:[0.9,1.0] },
+  { id:"winnie-the-pooh-stuffy", acc:"SCAN 107", name:"Winnie The Pooh Stuffy", scan:true,
+    glb:"Winnie%20The%20Pooh%20Stuffy.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAE0AAABgCAYAAABYO/9YAAACNElEQVR42u2dOY7DMAxFfRYD06TlnXgn3kmHmhQuHI8zkGlZIr9+QaQJYOCBi7hIXNaf1wIk8hbdfh/7zgIGzd5SNhFCq5OyEyO069DKZqq2g6ibENrOn5ULYl4TRoClF2F9AwgPTRrBOoogQpNDhCwjwBGWAxxhOcAhRcMnJBU0CwDsa1QlMIeZIp65WotGh2aEls/xVwUEapnDr1HLHCbKAOAw0ah1MEIjtPn82R+/Rn+WFJoRWp1m6aHpQWgnZelMcIZCQwDVFRoasC7QCqFhHiGoaQgZgRIaoXWBJqj+7OlzGhK0bpVbRdSyHmlUdmBDmsWK4vx7QhMUP9a7cisoZtm7nqYowHoXISW7WY6s3FrGY0aEbpRmBhehE6WEhuP3LNP4qEUPChnuN4XLCmieAOOjmuGwS1+WeHzUVhYh4dKrcOOjWZL5MNAylY0kCjSOWoEXJy0CtIz9g6HQsvYOhkIrhDZPW09GQUvfbSe0BNCU0OacJGLf0xMMaJoOEyW0htDOnqu5+9YiNDSrSFxlYp+md0o1ttZ1z/caCgfNYz5nWoc22f0vtBYFOnRgH9BaOWmbANqyTKQhhDay5I18qfXRhJ1a5oCmhHG93E1ojhYeoTmaxYTmnOUgFMfUELXNOdRHOI53bnlec16SJbgbly+UwO5fKJM177tnYe97KgjUqk0/bA47mkWZl8h01a6R092yxlrQkG5vlA4CBbGhrFfwaLYbL8NCrTORyv89srbyFy25ZOixc4cnAAAAAElFTkSuQmCC", targetHeight:0.35, previewSize:[0.8,1.0] },
+  { id:"worm-fuzzy", acc:"SCAN 108", name:"Worm Fuzzy", scan:true,
+    glb:"Worm%20Fuzzy.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADEAAABgCAYAAAC0TppOAAAB20lEQVR42u3cS47DMAgGYJ9lpNnMljtxJ+7kQ3VGmkpVZMtxDIYfecG29VcgiR9N+fr+KU7Bv0Ean+Ux+L+B1/9gRAR/AOAQdBn8O2DKiRuDF83vsAZIY/Ck/T2W5SMWpbMLIZalY40gq8bdhRAvwCqCO1eerYAnCOr86m6AGcSdwW9p4qeIO4N/R4mImAFQRARNAKrjI33RAnBExEwZiSeghxCkLLQQs2XknoUWok4GRUNAZuGKYLReaCEqyn1BC0EREYwK+EQIWh+0EHB98BQhGRAcGUEZEHwQQRByMgGGkAyIFDe7NI8dNTKCEWd0K4hwkJWZXY2IoAeIkEs2gghZXTwLMWXVWEx2v4dorYq7YjS2uHp9Emr3lBeyIprnmnZtPN4tt15s2QLWgqiWo9bRH1eM5ikayyDLsx07MWR9QGUXhnacd2JjjHgcn6PBJbUV008EJejkf1SeEIjRfYmREOVONhAQNMoGAmJ4QBgF0esPOAT3SgoJUbIgOCOiIiIoA6JkQVxLijIgGBFBGRDlIKL2BSqCMiDKQUTsi4M4CMXp6rnEBlk0SPEASGdmF2XtCT0LcKsd3b9LI2cBai12+LoM6DJC3mQhtO2uEmH3VBMh1pvxrq9QegEM17b0Z1ljgQAAAABJRU5ErkJggg==", targetHeight:0.045, previewSize:[1.0,0.15] },
+  { id:"yarn-spool", acc:"SCAN 109", name:"Yarn Spool", scan:true,
+    glb:"Yarn%20Spool.glb", icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAABgCAYAAAB8InCYAAABCklEQVR42u3aQQ7CMAwEwLwFiQtX/2n/5D/to+ACQqgqaQjZpPZhb600cpzUlVIu11upiD2CAym1qX2QB5MAOQCnAmBFgKsBTEBPAFcFIAHhAewB8NUB+BXADmkGoBPAWgHsFG8BoCNgtwqjAFADeBRAJcDUAJwV4GoAZwAgPMCW6AGeGWBLVMCVAKiX4N8A/wbggOwCXA3AAACmBozoAVNXoEwN8AhNyKkBjALAFgCRAL4F8PBLwEgVYO4CdQ8wAc/JSAnAO8AEAL4DXA2gGoCoACQgAeptyCkApgYgAeEByiaEeh7ANJ/jkoCoAFOP5TmQJIDqo1gO8M+7I676Pd+C1F7bR0Ne798BcbBnxoULxC8AAAAASUVORK5CYII=", targetHeight:0.15, previewSize:[0.34,1.0] }
+];
+
+/* ============================================================
+   2. SCENE
+   ============================================================ */
+
+var stage   = document.getElementById("stage");
+var renderer, scene, camera, key, fill, hemi, ground, ring;
+var props = [];          // placed objects
+var selected = null;
+var needsRender = true;
+
+renderer = new THREE.WebGLRenderer({
+  antialias:true, alpha:true, preserveDrawingBuffer:true
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.VSMShadowMap;   // honors shadow.radius, so softness can blur for real
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.physicallyCorrectLights = false;
+stage.appendChild(renderer.domElement);
+
+scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xE0E1DA, 1.3, 3.6);
+
+camera = new THREE.PerspectiveCamera(32, 1, 0.05, 30);
+
+// tabletop
+ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(6, 6),
+  new THREE.MeshStandardMaterial({ color:0xD9D7CC, roughness:0.94, metalness:0.0 })
+);
+ground.rotation.x = -Math.PI/2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// footprint ring for the selected object
+ring = new THREE.Mesh(
+  new THREE.RingGeometry(0.9, 1.0, 64),
+  new THREE.MeshBasicMaterial({ color:0x2C3E5C, transparent:true, opacity:0.75, side:THREE.DoubleSide })
+);
+ring.rotation.x = -Math.PI/2;
+ring.position.y = 0.0012;
+ring.visible = false;
+scene.add(ring);
+
+// lift handle for the selected object: drag the arrow to raise or lower it
+var lift = new THREE.Group();
+(function(){
+  var m = new THREE.MeshBasicMaterial({ color:0x2C3E5C });
+  var stem = new THREE.Mesh(new THREE.CylinderGeometry(0.0032, 0.0032, 0.14, 8), m);
+  stem.position.y = 0.07;
+  var tip = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.03, 12), m);
+  tip.position.y = 0.155;
+  var grab = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.035, 0.035, 0.21, 8),
+    new THREE.MeshBasicMaterial({ visible:false })
+  );
+  grab.position.y = 0.105;
+  lift.add(stem); lift.add(tip); lift.add(grab);
+})();
+lift.visible = false;
+scene.add(lift);
+
+// rotation gimbal: drag a ring to turn the object about that axis
+var rotGizmo = new THREE.Group();
+var ROT_AXES = { x:new THREE.Vector3(1,0,0), y:new THREE.Vector3(0,1,0), z:new THREE.Vector3(0,0,1) };
+(function(){
+  var defs = [
+    { axis:"x", color:0x8C3A2E, rx:0,          ry:Math.PI/2 },
+    { axis:"y", color:0x2C3E5C, rx:Math.PI/2,  ry:0 },
+    { axis:"z", color:0x5F7A4A, rx:0,          ry:0 }
+  ];
+  defs.forEach(function(d){
+    var vis = new THREE.Mesh(
+      new THREE.TorusGeometry(1, 0.03, 8, 64),
+      new THREE.MeshBasicMaterial({ color:d.color, transparent:true, opacity:0.75 })
+    );
+    var grab = new THREE.Mesh(
+      new THREE.TorusGeometry(1, 0.12, 8, 48),
+      new THREE.MeshBasicMaterial({ transparent:true, opacity:0, depthWrite:false })
+    );
+    [vis, grab].forEach(function(m){
+      m.rotation.x = d.rx; m.rotation.y = d.ry;
+      m.userData.axis = d.axis;
+      rotGizmo.add(m);
+    });
+  });
+})();
+// slide arrows: single-headed, out from the centre, no crossing hub
+(function(){
+  [{ axis:"x", rz:-Math.PI/2, rx:0 },
+   { axis:"x", rz: Math.PI/2, rx:0 },
+   { axis:"z", rz:0, rx: Math.PI/2 },
+   { axis:"z", rz:0, rx:-Math.PI/2 }].forEach(function(d){
+    var m = new THREE.MeshBasicMaterial({ color:0x2C3E5C });
+    var parts = [];
+    var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.1, 8), m);
+    shaft.position.y = 0.75;
+    parts.push(shaft);
+    var tip = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.16, 10), m);
+    tip.position.y = 1.38;
+    parts.push(tip);
+    var grab = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.13, 0.13, 1.4, 8),
+      new THREE.MeshBasicMaterial({ transparent:true, opacity:0, depthWrite:false })
+    );
+    grab.position.y = 0.85;
+    parts.push(grab);
+    var arm = new THREE.Group();
+    arm.rotation.z = d.rz;
+    arm.rotation.x = d.rx;
+    parts.forEach(function(p){
+      p.userData.kind = "move";
+      p.userData.axis = d.axis;
+      arm.add(p);
+    });
+    rotGizmo.add(arm);
+  });
+})();
+rotGizmo.visible = false;
+scene.add(rotGizmo);
+
+key = new THREE.DirectionalLight(0xffffff, 2.4);
+key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+key.shadow.camera.left = -0.85; key.shadow.camera.right = 0.85;
+key.shadow.camera.top  =  0.85; key.shadow.camera.bottom= -0.85;
+key.shadow.camera.near = 0.2;   key.shadow.camera.far   = 8;
+key.shadow.bias = -0.0004;      // VSM needs a gentler bias than PCF
+key.shadow.normalBias = 0.02;
+scene.add(key);
+scene.add(key.target);
+
+fill = new THREE.DirectionalLight(0xffffff, 0.5);
+scene.add(fill);
+
+hemi = new THREE.HemisphereLight(0xE7ECF2, 0xBFBBAA, 0.55);
+scene.add(hemi);
+
+/* ---------- backdrop: sky + floor + fog as one surface ---------- */
+var BACKDROPS = {
+  paper: { css:"radial-gradient(120% 95% at 50% 8%, #F2F2ED 0%, #E4E5DE 55%, #D4D6CE 100%)",
+           ground:0xD9D7CC, fog:0xE0E1DA, print:["#F2F2ED","#E4E5DE","#D4D6CE"] },
+  grey:  { css:"#808080", ground:0x808080, fog:0x808080, print:["#808080","#808080","#808080"] },
+  black: { css:"#333333", ground:0x333333, fog:0x333333, print:["#333333","#333333","#333333"] }
+};
+var backdrop = "paper";
+
+function applyBackdrop(name){
+  if(!BACKDROPS[name]) name = "paper";
+  backdrop = name;
+  var B = BACKDROPS[name];
+  stage.style.background = B.css;
+  ground.material.color.set(B.ground);
+  scene.fog.color.set(B.fog);
+  var ids = { paper:"bgPaper", grey:"bgGrey", black:"bgBlack" };
+  Object.keys(ids).forEach(function(k){
+    document.getElementById(ids[k]).className = "mini bgopt" + (k === name ? " on" : "");
+  });
+  needsRender = true;
+  touch();
+}
+document.getElementById("bgPaper").addEventListener("click", function(){ applyBackdrop("paper"); });
+document.getElementById("bgGrey").addEventListener("click", function(){ applyBackdrop("grey"); });
+document.getElementById("bgBlack").addEventListener("click", function(){ applyBackdrop("black"); });
+
+/* ---------- black & white view, for judging values ---------- */
+var bwMode = false;
+function applyBW(on){
+  bwMode = on;
+  stage.classList.toggle("bw", on);
+  document.getElementById("viewColor").className = "mini bgopt" + (on ? "" : " on");
+  document.getElementById("viewBW").className = "mini bgopt" + (on ? " on" : "");
+}
+document.getElementById("viewColor").addEventListener("click", function(){ applyBW(false); });
+document.getElementById("viewBW").addEventListener("click", function(){ applyBW(true); });
+
+/* ---------- zoom slider (mirrors the scroll wheel) ---------- */
+var ZOOM_MIN = 0.42, ZOOM_MAX = 2.4;
+var zoomEl = document.getElementById("zoom"), zoomVal = document.getElementById("zv");
+function syncZoomUI(){
+  var v = Math.round((ZOOM_MAX - orbit.dist) / (ZOOM_MAX - ZOOM_MIN) * 100);
+  v = Math.max(0, Math.min(100, v));
+  zoomEl.value = v;
+  zoomVal.textContent = v + "%";
+}
+zoomEl.addEventListener("input", function(){
+  orbit.dist = ZOOM_MAX - (zoomEl.value / 100) * (ZOOM_MAX - ZOOM_MIN);
+  placeCamera();
+  syncZoomUI();
+  touch();
+});
+
+/* ---------- camera orbit ---------- */
+var orbit = { az: -0.62, el: 0.40, dist: 1.05, target: new THREE.Vector3(0, 0.10, 0) };
+function placeCamera(){
+  var ce = Math.cos(orbit.el), se = Math.sin(orbit.el);
+  camera.position.set(
+    orbit.target.x + Math.cos(orbit.az)*ce*orbit.dist,
+    orbit.target.y + se*orbit.dist,
+    orbit.target.z + Math.sin(orbit.az)*ce*orbit.dist
+  );
+  camera.lookAt(orbit.target);
+  needsRender = true;
+}
+
+function clampTarget(){
+  orbit.target.x = Math.max(-3, Math.min(3, orbit.target.x));
+  orbit.target.y = Math.max(-1, Math.min(2, orbit.target.y));
+  orbit.target.z = Math.max(-3, Math.min(3, orbit.target.z));
+}
+
+function resize(){
+  var w = stage.clientWidth, h = stage.clientHeight;
+  if(!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+
+  // frame the region that a print will crop to (11.5 x 16 proportions)
+  var pf = document.getElementById("printframe");
+  if(pf){
+    var A = w > h ? 16/11.5 : 11.5/16;
+    var fw = Math.min(w, h*A), fh = fw/A;
+    pf.style.width = fw + "px";
+    pf.style.height = fh + "px";
+    pf.style.left = ((w - fw)/2) + "px";
+    pf.style.top = ((h - fh)/2) + "px";
+  }
+  needsRender = true;
+}
+window.addEventListener("resize", resize);
+
+/* ============================================================
+   3. BUILDING PROPS
+   ============================================================ */
+
+/* ---------- loaded scans (.glb) ---------- */
+var gltfLoader = (typeof THREE.GLTFLoader === "function") ? new THREE.GLTFLoader() : null;
+var scanCache = {};   // url -> Promise<THREE.Object3D>
+
+function loadScan(def, group){
+  if(!gltfLoader) return;
+  var promise = scanCache[def.glb];
+  if(!promise){
+    promise = new Promise(function(resolve, reject){
+      gltfLoader.load(def.glb, function(gltf){ resolve(gltf.scene); }, undefined, reject);
+    });
+    scanCache[def.glb] = promise;
+  }
+  promise.then(function(sourceScene){
+    var model = sourceScene.clone(true);
+    model.traverse(function(o){
+      if(o.isMesh){
+        o.castShadow = true;
+        o.receiveShadow = true;
+        if(o.material){
+          o.material = o.material.clone();
+          o.material.metalness = 0;                 // scanned surfaces read as metallic without this
+          if(o.material.roughness >= 1) o.material.roughness = 0.85;
+          o.material.side = THREE.DoubleSide;        // thin scanned geometry drops backfaces otherwise
+        }
+      }
+    });
+
+    // normalize scale to the object's real height, then rest its base on the table
+    var box = new THREE.Box3().setFromObject(model);
+    var rawSize = new THREE.Vector3(); box.getSize(rawSize);
+    var scale = rawSize.y > 0.0001 ? (def.targetHeight || 0.16) / rawSize.y : 1;
+    model.scale.setScalar(scale);
+
+    box.setFromObject(model);
+    var size = new THREE.Vector3(); box.getSize(size);
+    var center = new THREE.Vector3(); box.getCenter(center);
+    model.position.x -= center.x;
+    model.position.y -= box.min.y;
+    model.position.z -= center.z;
+
+    group.userData.radius = (Math.max(size.x, size.z) / 2) * 1.15;
+    group.add(model);
+
+    if(selected === group) updateRing();
+    needsRender = true;
+    touch();
+  }).catch(function(err){
+    console.error("Could not load scan:", def.glb, err);
+  });
+}
+
+/* ---------- the room: a studio scan that wraps around the table ---------- */
+var ENV = { url:"ALN-Studio-Scene.glb", group:null, loaded:false, loading:false, visible:false, pct:400 };
+
+function envFog(){
+  if(ENV.visible){
+    var w = ENV.pct/100;
+    scene.fog.near = Math.max(1.3, w*0.9);
+    scene.fog.far  = Math.max(3.6, w*3.2);
+  } else {
+    scene.fog.near = 1.3;
+    scene.fog.far  = 3.6;
+  }
+  needsRender = true;
+}
+
+function loadEnv(then){
+  if(ENV.loaded){ if(then) then(); return; }
+  if(ENV.loading || !gltfLoader) return;
+  ENV.loading = true;
+  gltfLoader.load(ENV.url, function(gltf){
+    var model = gltf.scene;
+    model.traverse(function(o){
+      if(o.isMesh){
+        o.receiveShadow = true;
+        if(o.material){
+          o.material.metalness = 0;
+          if(o.material.roughness >= 1) o.material.roughness = 0.9;
+        }
+      }
+    });
+    // normalize: 1 unit wide, centred on the table, floor at tabletop level
+    var box = new THREE.Box3().setFromObject(model);
+    var size = new THREE.Vector3(); box.getSize(size);
+    var k = size.x > 0.0001 ? 1/size.x : 1;
+    var inner = new THREE.Group();
+    inner.add(model);
+    model.scale.setScalar(k);
+    box.setFromObject(model);
+    var center = new THREE.Vector3(); box.getCenter(center);
+    model.position.x -= center.x;
+    model.position.z -= center.z;
+    model.position.y -= box.min.y + 0.004;   // room floor tucks just under the tabletop
+    ENV.group = inner;
+    ENV.group.visible = false;
+    scene.add(ENV.group);
+    ENV.loaded = true;
+    ENV.loading = false;
+    if(then) then();
+  }, undefined, function(err){
+    ENV.loading = false;
+    console.error("Could not load the room:", ENV.url, err);
+    alert("The room file (" + ENV.url + ") could not be loaded. Check that it is uploaded next to index.html.");
+  });
+}
+
+function applyEnv(){
+  var btn = document.getElementById("envToggle");
+  var slider = document.getElementById("envScale");
+  btn.textContent = ENV.visible ? "Hide" : "Show";
+  slider.disabled = !ENV.visible;
+  slider.value = ENV.pct;
+  document.getElementById("envsv").textContent = (ENV.pct/100).toFixed(1).replace(/\.0$/,"") + "×";
+  if(ENV.group){
+    ENV.group.visible = ENV.visible;
+    ENV.group.scale.setScalar(ENV.pct/100);
+  }
+  envFog();
+  touch();
+}
+
+function buildMesh(def){
+  var group = new THREE.Group();
+  group.userData.def = def;
+  group.userData.baseScale = 1;
+  group.userData.radius = footprint(def);
+  loadScan(def, group);
+  return group;
+}
+
+function footprint(def){
+  return (def.previewSize ? def.previewSize[0]/2 : 0.05) * 1.2;
+}
+
+/* ---------- catalogue silhouettes for the shelf ---------- */
+function drawSilhouette(def, cv){
+  var dpr = Math.min(window.devicePixelRatio, 2);
+  var S = 58;
+  cv.width = S*dpr; cv.height = S*dpr;
+  var c = cv.getContext("2d");
+  c.scale(dpr, dpr);
+  c.clearRect(0,0,S,S);
+
+  var pad = 7, avail = S - pad*2;
+
+  // each scan carries a pre-rendered silhouette of the actual model
+  if(def.icon){
+    var img = new Image();
+    img.onload = function(){
+      var k = Math.min(avail/img.width, avail/img.height);
+      var w = img.width*k, h = img.height*k;
+      c.clearRect(0, 0, S, S);
+      c.drawImage(img, (S-w)/2, S - pad - h, w, h);
+    };
+    img.src = def.icon;
+    return;
+  }
+
+  // fallback while a scan has no icon yet: its rough proportions
+  var pw = (def.previewSize ? def.previewSize[0] : 0.6);
+  var ph = (def.previewSize ? def.previewSize[1] : 0.6);
+  var k2 = Math.min(avail/pw, avail/ph);
+  c.fillStyle = "rgba(34,37,42,.80)";
+  c.fillRect((S - pw*k2)/2, S - pad - ph*k2, pw*k2, ph*k2);
+}
+
+/* ---------- shelf UI ---------- */
+/* Each tile reads Title / Contributor / Description. Clicking the icon
+   places the object; clicking the text opens the contributor and
+   description for editing. Edits persist in storage under sls:meta. */
+var META_KEY = "sls:meta";
+var itemMeta = {};
+/* contributor credits baked in from collection-credits.json */
+var BAKED_META = {
+  "20-die": { by:"Lou", desc:"I chose it because it is both important to me, and I thought it would be cool to draw or add to a still life." },
+  "action-figurine": { by:"Jack", desc:"Nobara mini figure from Jujutsu Kaisen, it is a gift from my best friends and also my favorite series." },
+  "baseball-catcher-helmet": { by:"Still Life Closet" },
+  "battery-bank-and-charging-cable": { by:"Eliza", desc:"I brought it in my portable charger that I use very often." },
+  "bear-mug": { by:"Vincent", desc:"I brang in a mug of a bear that I have on my shelf because it reminds me of when years ago I dropped it and glued it back together." },
+  "bear-stuffy": { by:"Angela", desc:"I brought this teddy bear because it is a souvenir that I got in China and I feel very sentimental towards it. I got this bear after ordering coffee and it reminded me of my last day in China." },
+  "belkin-usb-a-to-usb-c": { by:"Ms. Greenfield", desc:"This is an item from my desk at home. I used it to charge my phone in the car, but since I sold my car, I don't use it anymore." },
+  "birds-nest": { by:"Still Life Closet" },
+  "black-heel-shoe": { by:"Still Life Closet" },
+  "blue-cloth": { by:"Still Life Closet" },
+  "british-pound": { by:"Eliza" },
+  "buck-skull": { by:"Still Life Closet" },
+  "cast-iron-teapot": { by:"Still Life Closet" },
+  "cat-ear-headphones": { by:"Marie", desc:"I brought in my cat earmuffs because I wear them often, and they were a gift from my mom because she knows I like cats." },
+  "cavalier": { by:"Ariana", desc:"miniI chose this miniature Cavalier because I always really liked dogs and she holds a special place in my heart. Back when I was about ten, I saw her while looking through Breyer's holiday magazine where they advertised all of their products. I remember really wanting her specifically because she was just so cute to me. When I got her, she was a part of one of my last childhood Christmases." },
+  "ceramic-vase-with-flowers": { by:"Still Life Closet" },
+  "chain-links": { by:"Still Life Closet" },
+  "champagne-toast-lipgloss": { by:"Lucy", desc:"My object is a lip-gloss that my sister bought for me." },
+  "chromebook": { by:"Anna", desc:"My Chromebook is representative of my life as well as the time period I live in." },
+  "dance-trophy": { by:"Jessika", desc:"I chose my dance competition trophy because it reminds me of how much I used to like dancing and how my teammates and I looked forward to winning." },
+  "dino-skull": { by:"Free Box" },
+  "drumsticks": { by:"Saville", desc:"I chose drumsticks because they reflects a big part of me. I'm a percussionist. I chose my old, more beat up and textured pair to signal the time I put into drumming." },
+  "fall-leaf": { by:"Raquel" },
+  "filed-iron-crocodile": { by:"Ms. Keefe", desc:"This object was probably used by someone to practice filing iron. It's been in this art room since before I started working at Central." },
+  "film-camera": { by:"Van", desc:"I chose my film camera, I’ve had it since last year for my birthday, I have gotten hundreds of memories pictured from that one camera it makes me want to draw it and be able to capture the significance and memories it has brought." },
+  "fluted-glass-with-cloth": { by:"Still Life Object" },
+  "folding-fan": { by:"Alonso", desc:"I brought in a fan that I got at a party of one of my close friends. It represents their culture and the connection I have with them." },
+  "gift-bag": { by:"Wei", desc:"It connect with my family as I don’t see they very often so I pick this when I went to their wedding." },
+  "gold-bracelets": { by:"Shalindsay" },
+  "gold-crown": { by:"Antoinette", desc:"This crown is a family heirloom." },
+  "gold-statue-figurine": { by:"Ensio", desc:"My object is a statue of Saint Jude that I have and it has a silver-like texture with a soft-grass like texture on the bottom. I chose it because he was considered the Apostle of Hope and remained silent when those around him kept talking without thinking." },
+  "green-apple": { by:"Wei" },
+  "hand": { by:"Greenfield", desc:"This is a scan of my hand to test how body scans turn out with Polycam." },
+  "headless-cat-skeleton": { by:"Still Life Closet" },
+  "hello-kitty-blue-tweed": { by:"Antoinette", desc:"This Hello Kitty keychain is about my love for fashion." },
+  "hello-kitty-red-cross": { by:"Antoinette", desc:"This Hello Kitty keychain is from donating blood to represent how I like to give and donate." },
+  "hello-kitty-red-outfit-plushy": { by:"Daniya", desc:"I brought in a Hello Kitty stuffy because my sister and I like to collect them, and this was the last one she gave me since she moved out." },
+  "hourglass": { by:"Alex", desc:"I chose an hourglass because it represents time." },
+  "iphone": { by:"Lovenson", desc:"My phone because it is important to me and I use it everyday" },
+  "kids-cowboy-boot": { by:"Still Life Closet" },
+  "kitch-flower-sculpture": { by:"Greenfield", desc:"A flower sculpture contributed by a colleague at Temple." },
+  "logi-mx-master-mouse": { by:"Ms. Greenfield", desc:"My favorite mouse! I carry one in my backpack." },
+  "macbeth-book-munich": { by:"Munib", desc:"This was in my backpack for English class." },
+  "miffy-plushy": { by:"Rahaf", desc:"I chose this Miffy plushy because I love sleeping with it every night, and it's super cute. I love the overall design." },
+  "moon-character-figurine": { by:"Elizabeth", desc:"This is a small figurine that is one of the first things I’ve purchased with my own money and I bought it a week before I started high school. She is one of the many figures that I own but she means the most to me." },
+  "multicolor-squash": { by:"Still Life Closet" },
+  "multiple-toy-blocks": { by:"Still Life Closet" },
+  "nintendo-switch-console": { by:"Maryah", desc:"I chose my Nintendo switch because I like the pattern on the case, and because I play on my Nintendo switch a lot." },
+  "no-fishin": { by:"Greenfield", desc:"Fish tank decor that I found in a free box outside." },
+  "octopus-plushy": { by:"Alia", desc:"I brought this in because my little sister gifted it to me and her gifts make me happy." },
+  "oktoberfest-bird": { by:"Veasna", desc:"I chose this Morey's piers seagull plush because I felt like drawing something more casual and getting it was a fond memory of mine. I've been wanting one of these for 1 year straight." },
+  "orange-pumpkin": { by:"Still Life Closet" },
+  "over-ear-cat-headphones": { by:"Marie", desc:"I brought in my cat earmuffs because I wear them often, and they were a gift from my mom because she knows I like cats." },
+  "over-ear-headphones-black-3": { by:"Mahreen", desc:"I scanned headphones because whenever I don't feel good, I wear my headphones and listen to music that makes me feel better." },
+  "over-ear-headphones-pink": { by:"Jerusha", desc:"I brought in a pair of pink headphones because they were a gift I got a long time ago and are something I use everyday." },
+  "over-ear-headphones-white": { by:"Swyhir" },
+  "painted-glass-bottle": { by:"Still Life Closet" },
+  "paisley-makeup-bag": { by:"Madison", desc:"I chose my makeup pouch because I like the pattern, and I like to thrift Vera Bradley bags." },
+  "pen-and-sticky-notes": { by:"Ensio", desc:"I also chose a pen and a pack of sticky notes to show my ability of writing and speaking but also my ability to take notes on others and hear their position" },
+  "pink-backpack": { by:"Charlotte" },
+  "plastic-spider": { by:"Minya", desc:"I thought  it has a cool form and would be fun to draw." },
+  "pocket-mirror": { by:"Jasmine", desc:"My compact mirror from china. I think it shows the beauty that can be within simplistic, everyday items." },
+  "porcelain-football-player-figurine": { by:"Daniela" },
+  "ps5-controller-amir": { by:"Amir", desc:"I picked a PS5 controller, because It represents my hobbies like video games, and sports as I like to play fifa. It also represents my daily life, even if I don't play every day." },
+  "pumpkin-keychain-plushy": { by:"Stella", desc:"I brought a pumpkin stuffed animal because I think it's cute and looks fun to draw." },
+  "purple-allium-flower": { by:"Ms. Greenfield", desc:"A spring flower I saw while on a walk." },
+  "red-pen": { by:"Grace", desc:"This is a Central High School branded pen." },
+  "rings": { by:"Raquel" },
+  "roller-skate": { by:"Still Life Closet" },
+  "roman-bust": { by:"Greenfield", desc:"Bust of a Roman government official from Temple Libraries" },
+  "ruler-plush": { by:"Ms. Greenfield", desc:"I added this object because it was given to me as a grad school graduation present from my good friend who I see infrequently. She sent it to me in the mail." },
+  "shin-chan-thermos": { by:"Linyao", desc:"Something I use every winter season." },
+  "single-toy-block": { by:"Still Life Closet" },
+  "sketchbook": { by:"Success", desc:"The sketchbook represents my growth. Every completed book to me is something for me to look back on, seeing how I improve over the years, giving me a reason to keep going." },
+  "sleepy-kirby-plushy": { by:"David" },
+  "smiski-keychain-plushy": { by:"Nicole", desc:"I chose this because it reminds me of the emotions of a high school student." },
+  "sneaker": { by:"Blake", desc:"My sneaker from the basketball player kobe bryant, hes my favorite player." },
+  "soft-football": { by:"Josh", desc:"My object is special to me because I used to play catch in the house with my little brother and my older brother, and we would get so competitive sometimes that we would start wrestling, leading to some funny moments and core memories." },
+  "soft-football-2": { by:"Josh" },
+  "softball": { by:"Still Life Closet" },
+  "sparkly-rubber-duck": { by:"Edward", desc:"My object is a duck that I got from a program along other people which was a really great opportunity for me as someone who doesn't talk too much." },
+  "tall-cactus": { by:"Greenfield", desc:"Cactus scanned in Austin, TX while visiting  my brother." },
+  "tarantula-plushy": { by:"Lay", desc:"I brought my spider key chain plushie because my sister gave it to me and my other sister, along with a bigger one for my mom." },
+  "telephone-booth-pencil-sharpener": { by:"Ms. Keefe" },
+  "tiger-balm": { by:"Maleenie", desc:"I chose for my still life object to be tiger's balm as it is a multi-purpose item that has helped me through many painful situations. Headaches, Nausea, Mosquito Bites, etc. So much so that I keep one in every bag." },
+  "toothpick-holder-with-toucan": { by:"Milo", desc:"I chose to bring in a toothpick holder that is shaped like a bird. I chose this because it is a strange thing that my family has had for longer than I have been alive, and I thought it could be interesting to draw." },
+  "treasure-chest": { by:"Khaniya", desc:"I picked my object (pink leapord treasure box) because when i painted it it became my favor decoration in my room." },
+  "ukelele": { by:"Still Life Closet" },
+  "vaseline": { by:"Mariela", desc:"A little tub of Vaseline because i use it daily, but also a small metaphor for care and protection." },
+  "vintage-wine-bottle-with-pink-flowers": { by:"Still Life Closet" },
+  "volleyball-medal": { by:"Willa", desc:"One of my first serious medals in club volleyball that showed me I really am passionate about the sport and am capable of going far with it. The medal is from the tournament Capitol Hill Classic that takes place in D.C. and hundreds of teams compete." },
+  "water-bottle-white": { by:"John", desc:"My water bottle because I bring it every day." },
+  "wheelie-bug-toy": { by:"Still Life Closet" },
+  "white-high-top": { by:"Still Life Closet" },
+  "white-tiger-plushy": { by:"Chloe", desc:"I chose a small tiger plush keychain because it symbolizes resilience and longevity. It's been on my bag for about 3 years, since I got it back in 7th grade." },
+  "wicker-basket-with-blue-cloth": { by:"Still Life Closet" },
+  "winnie-the-pooh-stuffy": { by:"Kiara", desc:"A Winnie the Pooh Stuffed animal- I brought this item due to the fact that it was something that was given to my mom for Valentine’s Day before I was born, and it was my first stuffed animal when I was younger." },
+  "worm-fuzzy": { by:"Jackie", desc:"I brought a rainbow tricky worm because it has an interesting texture and it brings me a lot of joy." },
+  "yarn-spool": { by:"Still Life Closet" }
+};
+function getMeta(id){
+  var b = BAKED_META[id] || {}, l = itemMeta[id] || {};
+  return { by: l.by || b.by || "", desc: l.desc || b.desc || "", yr: l.yr || b.yr || "" };
+}
+
+function saveMeta(){ Store.set(META_KEY, JSON.stringify(itemMeta)); }
+
+var shelf = document.getElementById("shelf");
+var shelfTiles = [];
+LIBRARY.forEach(function(def){
+  var b = document.createElement("div");
+  b.className = "item";
+
+  var place = document.createElement("button");
+  place.className = "itemplace";
+  place.title = "Set " + def.name.toLowerCase() + " on the table";
+  var cv = document.createElement("canvas");
+  drawSilhouette(def, cv);
+  place.appendChild(cv);
+  place.addEventListener("click", function(){ addProp(def); });
+
+  var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = def.name;
+  nm.title = "Click to add contributor and description";
+  var by = document.createElement("span");
+  var ds = document.createElement("span");
+  var yr = document.createElement("span"); yr.className = "acc";
+  yr.title = "Click to add year and class period";
+
+  function renderMeta(){
+    var m = getMeta(def.id);
+    by.textContent = m.by || "add contributor";
+    by.className = "by" + (m.by ? "" : " empty");
+    ds.textContent = m.desc || "add description";
+    ds.className = "ds" + (m.desc ? "" : " empty");
+    yr.textContent = m.yr || "add year / period";
+    yr.className = "acc" + (m.yr ? "" : " empty");
+  }
+  renderMeta();
+  def._renderMeta = renderMeta;
+
+  function edit(){
+    if(b.querySelector("input")) return;
+    var m = getMeta(def.id);
+    var inBy = document.createElement("input");
+    inBy.className = "metain"; inBy.placeholder = "Contributor name"; inBy.value = m.by || "";
+    var inDs = document.createElement("input");
+    inDs.className = "metain"; inDs.placeholder = "Description"; inDs.value = m.desc || "";
+    var inYr = document.createElement("input");
+    inYr.className = "metain"; inYr.placeholder = "Year and class period"; inYr.value = m.yr || "";
+    by.replaceWith(inBy); ds.replaceWith(inDs); yr.replaceWith(inYr);
+    var closed = false;
+    function done(save){
+      if(closed) return;
+      closed = true;
+      if(save !== false){
+        itemMeta[def.id] = { by: inBy.value.trim(), desc: inDs.value.trim(), yr: inYr.value.trim() };
+        saveMeta();
+      }
+      inBy.replaceWith(by); inDs.replaceWith(ds); inYr.replaceWith(yr);
+      renderMeta();
+      applyLibFilter();                 // an edited description may change search results
+    }
+    [inBy, inDs, inYr].forEach(function(inp){
+      inp.addEventListener("keydown", function(e){
+        if(e.key === "Enter"){ e.preventDefault(); done(); }
+        if(e.key === "Escape"){ done(false); }
+      });
+      inp.addEventListener("blur", function(){
+        setTimeout(function(){
+          if(document.activeElement !== inBy && document.activeElement !== inDs && document.activeElement !== inYr) done();
+        }, 120);
+      });
+    });
+    inBy.focus();
+  }
+  nm.addEventListener("click", edit);
+  by.addEventListener("click", edit);
+  ds.addEventListener("click", edit);
+  yr.addEventListener("click", edit);
+
+  b.appendChild(place); b.appendChild(nm); b.appendChild(by); b.appendChild(ds); b.appendChild(yr);
+  shelf.appendChild(b);
+  shelfTiles.push({ el: b, def: def });
+});
+document.getElementById("count").textContent = LIBRARY.length;
+
+/* ---------- collection search: filters by name and description ---------- */
+var libSearch = document.getElementById("libSearch");
+function applyLibFilter(){
+  var q = libSearch.value.trim().toLowerCase();
+  var shown = 0;
+  shelfTiles.forEach(function(t){
+    var m = getMeta(t.def.id);
+    var hay = (t.def.name + " " + m.by + " " + m.yr).toLowerCase();
+    var ok = !q || hay.indexOf(q) !== -1;
+    t.el.style.display = ok ? "" : "none";
+    if(ok) shown++;
+  });
+  document.getElementById("count").textContent =
+    q ? shown + " / " + LIBRARY.length : LIBRARY.length;
+}
+libSearch.addEventListener("input", applyLibFilter);
+libSearch.addEventListener("keydown", function(e){
+  if(e.key === "Escape"){ libSearch.value = ""; applyLibFilter(); libSearch.blur(); }
+});
+
+/* ---------- placing ---------- */
+var placeIndex = 0;
+function addProp(def){
+  pushUndo();
+  var g = buildMesh(def);
+  var a = placeIndex * 2.399963;              // golden-angle spiral, so nothing lands on top of itself
+  var r = 0.055 * Math.sqrt(placeIndex + 0.6);
+  g.position.set(Math.cos(a)*r, 0, Math.sin(a)*r);
+  g.rotation.y = Math.random() * Math.PI * 2;
+  placeIndex++;
+  scene.add(g);
+  props.push(g);
+  select(g);
+  document.getElementById("hint").style.display = "none";
+  needsRender = true;
+  touch();
+}
+
+function removeProp(g){
+  scene.remove(g);
+  g.traverse(function(o){
+    if(o.geometry) o.geometry.dispose();
+    if(o.material) o.material.dispose();
+  });
+  props.splice(props.indexOf(g), 1);
+  if(selected === g) select(null);
+  needsRender = true;
+  touch();
+}
+
+/* ---------- selection ---------- */
+var selbar  = document.getElementById("selbar");
+var selname = document.getElementById("selname");
+var rotEl   = document.getElementById("rot");
+var sclEl   = document.getElementById("scl");
+
+function select(g){
+  selected = g;
+  if(!g){
+    selbar.classList.remove("on");
+    ring.visible = false;
+    lift.visible = false;
+    rotGizmo.visible = false;
+    needsRender = true;
+    return;
+  }
+  selbar.classList.add("on");
+  selname.textContent = g.userData.def.name;
+  document.getElementById("lockBtn").textContent = g.userData.locked ? "unlock" : "lock";
+  rotEl.value = Math.round((g.rotation.y * 180/Math.PI + 3600) % 360);
+  sclEl.value = Math.round(g.scale.x * 100);
+  updateRing();
+}
+
+function updateRing(){
+  if(!selected){ ring.visible = false; lift.visible = false; rotGizmo.visible = false; return; }
+  var r = selected.userData.radius * selected.scale.x;
+  ring.scale.set(r, r, r);
+  ring.position.x = selected.position.x;
+  ring.position.z = selected.position.z;
+  ring.visible = true;
+
+  if(selected.userData.locked){
+    lift.visible = false;
+    rotGizmo.visible = false;
+    needsRender = true;
+    return;
+  }
+
+  var box = new THREE.Box3().setFromObject(selected);
+  var top = isFinite(box.max.y) ? box.max.y : selected.position.y + 0.1;
+  lift.position.set(selected.position.x, top + 0.015, selected.position.z);
+  lift.visible = true;
+
+  var cy = (isFinite(box.min.y) && isFinite(box.max.y))
+    ? (box.min.y + box.max.y) / 2
+    : selected.position.y + 0.05;
+  var gr = Math.max(0.045, r * 1.15);
+  rotGizmo.position.set(selected.position.x, cy, selected.position.z);
+  rotGizmo.scale.set(gr, gr, gr);
+  rotGizmo.visible = true;
+  needsRender = true;
+}
+
+rotEl.addEventListener("pointerdown", function(){ if(selected && !selected.userData.locked) pushUndo(); });
+sclEl.addEventListener("pointerdown", function(){ if(selected && !selected.userData.locked) pushUndo(); });
+rotEl.addEventListener("input", function(){
+  if(!selected || selected.userData.locked) return;
+  selected.rotation.y = rotEl.value * Math.PI/180;
+  needsRender = true;
+  touch();
+});
+sclEl.addEventListener("input", function(){
+  if(!selected || selected.userData.locked) return;
+  var s = sclEl.value/100;
+  selected.scale.set(s, s, s);
+  updateRing();
+  touch();
+});
+document.getElementById("rm").addEventListener("click", function(){
+  if(selected && !selected.userData.locked){ pushUndo(); removeProp(selected); }
+});
+
+document.getElementById("lockBtn").addEventListener("click", function(){
+  if(!selected) return;
+  pushUndo();
+  selected.userData.locked = !selected.userData.locked;
+  document.getElementById("lockBtn").textContent = selected.userData.locked ? "unlock" : "lock";
+  updateRing();
+  touch();
+});
+
+/* ============================================================
+   4. POINTER: drag props on the tabletop, drag the room to orbit
+   ============================================================ */
+
+var ray = new THREE.Raycaster();
+var ndc = new THREE.Vector2();
+var tablePlane = new THREE.Plane(new THREE.Vector3(0,1,0), 0);
+var hitPoint = new THREE.Vector3();
+var drag = null;
+
+function toNDC(e){
+  var r = renderer.domElement.getBoundingClientRect();
+  ndc.x = ((e.clientX - r.left)/r.width)*2 - 1;
+  ndc.y = -((e.clientY - r.top)/r.height)*2 + 1;
+}
+
+function pick(e){
+  toNDC(e);
+  ray.setFromCamera(ndc, camera);
+  var hits = ray.intersectObjects(props, true);
+  if(!hits.length) return null;
+  var o = hits[0].object;
+  while(o && props.indexOf(o) === -1) o = o.parent;
+  return o;
+}
+
+var liftPlane = new THREE.Plane();
+
+/* two-finger touch: pinch zooms, moving the midpoint pans */
+var touches = {}, pinch = null;
+function touchList(){ return Object.keys(touches).map(function(k){ return touches[k]; }); }
+
+renderer.domElement.addEventListener("pointerdown", function(e){
+  renderer.domElement.setPointerCapture(e.pointerId);
+  touches[e.pointerId] = { x:e.clientX, y:e.clientY };
+  var tl = touchList();
+  if(tl.length === 2){
+    drag = null;
+    pinch = {
+      d0: Math.hypot(tl[0].x - tl[1].x, tl[0].y - tl[1].y) || 1,
+      mx: (tl[0].x + tl[1].x) / 2,
+      my: (tl[0].y + tl[1].y) / 2,
+      dist0: orbit.dist
+    };
+    return;
+  }
+  if(tl.length > 2) return;
+  toNDC(e);
+  ray.setFromCamera(ndc, camera);
+
+  // the lift handle wins over everything else
+  if(selected && lift.visible && ray.intersectObjects(lift.children, true).length){
+    var n = new THREE.Vector3();
+    camera.getWorldDirection(n);
+    n.y = 0;
+    if(n.lengthSq() < 0.0001) n.set(0, 0, 1);
+    n.normalize();
+    liftPlane.setFromNormalAndCoplanarPoint(n, lift.position);
+    var p0 = new THREE.Vector3();
+    ray.ray.intersectPlane(liftPlane, p0);
+    pushUndo();
+        drag = { mode:"lift", obj:selected, y0:selected.position.y, hy:p0 ? p0.y : lift.position.y };
+    return;
+  }
+
+  if(selected && rotGizmo.visible){
+    var rh = ray.intersectObjects(rotGizmo.children, true);
+    if(rh.length && rh[0].object.userData.kind === "move"){
+      var sax = ROT_AXES[rh[0].object.userData.axis];
+      var spl = new THREE.Plane().setFromNormalAndCoplanarPoint(
+        new THREE.Vector3(0, 1, 0), rotGizmo.position);
+      var shp = new THREE.Vector3();
+      if(ray.ray.intersectPlane(spl, shp)){
+        pushUndo();
+        drag = { mode:"slide", obj:selected, ax:sax, pl:spl,
+                 start:shp.clone(), objStart:selected.position.clone() };
+        return;
+      }
+    }
+    if(rh.length){
+      var ax = ROT_AXES[rh[0].object.userData.axis || "y"];
+      var ctr = rotGizmo.position.clone();
+      var pl = new THREE.Plane().setFromNormalAndCoplanarPoint(ax, ctr);
+      var hp = new THREE.Vector3();
+      if(ray.ray.intersectPlane(pl, hp)){
+        pushUndo();
+        drag = { mode:"rotate", obj:selected, ax:ax, ctr:ctr, pl:pl,
+                 v0: hp.sub(ctr).normalize() };
+        return;
+      }
+    }
+  }
+
+  var hit = pick(e);
+  if(hit && hit.userData.locked){
+    select(hit);
+    drag = { mode:"orbit", x:e.clientX, y:e.clientY };
+  } else if(hit){
+    select(hit);
+    ray.setFromCamera(ndc, camera);
+    ray.ray.intersectPlane(tablePlane, hitPoint);
+    pushUndo();
+        drag = { mode:"move", obj:hit,
+             off:new THREE.Vector3().subVectors(hit.position, hitPoint) };
+  } else {
+    select(null);
+    var pan = e.shiftKey || e.button === 1 || e.button === 2;
+    drag = { mode: pan ? "pan" : "orbit", x:e.clientX, y:e.clientY };
+  }
+});
+renderer.domElement.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+
+renderer.domElement.addEventListener("pointermove", function(e){
+  if(touches[e.pointerId]){ touches[e.pointerId].x = e.clientX; touches[e.pointerId].y = e.clientY; }
+  var tl = touchList();
+  if(pinch && tl.length === 2){
+    var d1 = Math.hypot(tl[0].x - tl[1].x, tl[0].y - tl[1].y) || 1;
+    orbit.dist = Math.max(0.42, Math.min(2.4, pinch.dist0 * (pinch.d0 / d1)));
+    var mx = (tl[0].x + tl[1].x) / 2, my = (tl[0].y + tl[1].y) / 2;
+    var pr = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+    var pu = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+    var pk = 0.0012 * orbit.dist;
+    orbit.target.addScaledVector(pr, -(mx - pinch.mx) * pk);
+    orbit.target.addScaledVector(pu,  (my - pinch.my) * pk);
+    clampTarget();
+    pinch.mx = mx; pinch.my = my;
+    placeCamera();
+    syncZoomUI();
+    return;
+  }
+  if(!drag) return;
+  if(drag.mode === "slide"){
+    toNDC(e);
+    ray.setFromCamera(ndc, camera);
+    var sp = new THREE.Vector3();
+    if(ray.ray.intersectPlane(drag.pl, sp)){
+      var dlt = sp.sub(drag.start).dot(drag.ax);
+      var lim = 0.62;
+      drag.obj.position.x = Math.max(-lim, Math.min(lim, drag.objStart.x + drag.ax.x * dlt));
+      drag.obj.position.z = Math.max(-lim, Math.min(lim, drag.objStart.z + drag.ax.z * dlt));
+      updateRing();
+    }
+  } else if(drag.mode === "rotate"){
+    toNDC(e);
+    ray.setFromCamera(ndc, camera);
+    var hp = new THREE.Vector3();
+    if(ray.ray.intersectPlane(drag.pl, hp)){
+      var v1 = hp.sub(drag.ctr).normalize();
+      var cr = new THREE.Vector3().crossVectors(drag.v0, v1);
+      var ang = Math.atan2(cr.dot(drag.ax), drag.v0.dot(v1));
+      drag.obj.rotateOnWorldAxis(drag.ax, ang);
+      rotGizmo.rotateOnWorldAxis(drag.ax, ang);
+      drag.v0 = v1;
+      rotEl.value = Math.round((drag.obj.rotation.y * 180/Math.PI + 3600) % 360);
+      needsRender = true;
+    }
+  } else if(drag.mode === "lift"){
+    toNDC(e);
+    ray.setFromCamera(ndc, camera);
+    var p = new THREE.Vector3();
+    if(ray.ray.intersectPlane(liftPlane, p)){
+      drag.obj.position.y = Math.max(-0.8, Math.min(0.8, drag.y0 + (p.y - drag.hy)));
+      updateRing();
+    }
+  } else if(drag.mode === "move"){
+    toNDC(e);
+    ray.setFromCamera(ndc, camera);
+    if(ray.ray.intersectPlane(tablePlane, hitPoint)){
+      var keepY = drag.obj.position.y;
+      drag.obj.position.copy(hitPoint).add(drag.off);
+      drag.obj.position.y = keepY;                   // height only changes via the lift handle
+      var lim = 0.62;
+      drag.obj.position.x = Math.max(-lim, Math.min(lim, drag.obj.position.x));
+      drag.obj.position.z = Math.max(-lim, Math.min(lim, drag.obj.position.z));
+      updateRing();
+    }
+  } else if(drag.mode === "pan"){
+    var pr = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+    var pu = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+    var pk = 0.0012 * orbit.dist;
+    orbit.target.addScaledVector(pr, -(e.clientX - drag.x) * pk);
+    orbit.target.addScaledVector(pu,  (e.clientY - drag.y) * pk);
+    clampTarget();
+    drag.x = e.clientX; drag.y = e.clientY;
+    placeCamera();
+  } else {
+    orbit.az -= (e.clientX - drag.x) * 0.006;
+    orbit.el = Math.max(0.06, Math.min(1.30, orbit.el + (e.clientY - drag.y) * 0.005));
+    drag.x = e.clientX; drag.y = e.clientY;
+    placeCamera();
+  }
+});
+
+function endDrag(e){
+  delete touches[e.pointerId];
+  if(pinch && touchList().length < 2) pinch = null;
+  rotGizmo.rotation.set(0, 0, 0);
+  drag = null;
+  needsRender = true;
+  touch();
+  try{ renderer.domElement.releasePointerCapture(e.pointerId); }catch(err){}
+}
+renderer.domElement.addEventListener("pointerup", endDrag);
+renderer.domElement.addEventListener("pointercancel", endDrag);
+
+renderer.domElement.addEventListener("wheel", function(e){
+  e.preventDefault();
+  orbit.dist = Math.max(0.42, Math.min(2.4, orbit.dist * (1 + Math.sign(e.deltaY)*0.08)));
+  placeCamera();
+  syncZoomUI();
+  touch();
+}, { passive:false });
+
+document.addEventListener("keydown", function(e){
+  var t = e.target.tagName;
+  if(t === "INPUT" || t === "TEXTAREA") return;
+  if(e.target && e.target.id === "pad") return;     // the light pad uses its own arrows
+  if((e.key === "Delete" || e.key === "Backspace") && selected && !selected.userData.locked){
+    e.preventDefault(); pushUndo(); removeProp(selected);
+  }
+  if((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z")){
+    e.preventDefault(); doUndo(); return;
+  }
+  if(e.key === "Escape") select(null);
+  if(e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown"){
+    e.preventDefault();
+    var pr = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+    var pu = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+    var step = 0.06 * orbit.dist;
+    if(e.key === "ArrowLeft")  orbit.target.addScaledVector(pr, -step);
+    if(e.key === "ArrowRight") orbit.target.addScaledVector(pr,  step);
+    if(e.key === "ArrowUp")    orbit.target.addScaledVector(pu,  step);
+    if(e.key === "ArrowDown")  orbit.target.addScaledVector(pu, -step);
+    clampTarget();
+    placeCamera();
+    touch();
+  }
+});
+
+/* ============================================================
+   5. THE LIGHT
+   ============================================================ */
+
+var L = { nx:-0.36, nz:-0.40, warm:46, inten:58, soft:45, bounce:26 };
+
+function kelvinToRGB(k){
+  var t = k/100, r, g, b;
+  if(t <= 66){ r = 255; }
+  else { r = 329.7 * Math.pow(t - 60, -0.1332); }
+  if(t <= 66){ g = 99.47 * Math.log(t) - 161.12; }
+  else { g = 288.12 * Math.pow(t - 60, -0.0755); }
+  if(t >= 66){ b = 255; }
+  else if(t <= 19){ b = 0; }
+  else { b = 138.52 * Math.log(t - 10) - 305.04; }
+  var cl = function(v){ return Math.max(0, Math.min(255, v))/255; };
+  return new THREE.Color(cl(r), cl(g), cl(b));
+}
+
+function describeDirection(nx, nz){
+  var r = Math.sqrt(nx*nx + nz*nz);
+  if(r < 0.22) return "almost overhead";
+  var side = nx < -0.18 ? "from the left" : (nx > 0.18 ? "from the right" : "from straight on");
+  var kind = r > 0.74 ? "low raking light" : (nz > 0.35 ? "back light" : "side light");
+  return kind + ", " + side;
+}
+
+function applyLight(){
+  var r  = Math.min(1, Math.sqrt(L.nx*L.nx + L.nz*L.nz));
+  var az = Math.atan2(L.nz, L.nx);
+  var el = THREE.MathUtils.degToRad(8 + (1 - r) * 78);
+  var d  = 3.0;
+
+  key.position.set(Math.cos(az)*Math.cos(el)*d, Math.sin(el)*d, Math.sin(az)*Math.cos(el)*d);
+  key.target.position.set(0, 0.06, 0);
+  key.target.updateMatrixWorld();
+
+  var kelvin = 2700 + (L.warm/100) * 5300;         // warm lamp through to cool north light
+  var col = kelvinToRGB(kelvin);
+  key.color.copy(col);
+  key.intensity = 0.5 + (L.inten/100) * 3.4;
+  key.shadow.radius = 0.5 + (L.soft/100) * 25;
+
+  fill.position.set(-key.position.x, Math.max(0.7, key.position.y*0.45), -key.position.z);
+  fill.color.set(0xF2F4F8);
+  fill.intensity = (L.bounce/100) * 1.5;
+
+  hemi.intensity = 0.28 + (L.bounce/100) * 0.5;
+
+  // the light puck is the one warm thing in the interface
+  document.getElementById("puck").style.background = "#" + col.getHexString();
+  document.getElementById("padval").textContent = describeDirection(L.nx, L.nz);
+  document.getElementById("wv").textContent = Math.round(kelvin/50)*50 + "K";
+  document.getElementById("iv").textContent = L.inten < 34 ? "dim" : (L.inten < 70 ? "medium" : "strong");
+  document.getElementById("sv").textContent = L.soft < 30 ? "hard edged" : (L.soft < 70 ? "soft" : "very diffuse");
+  document.getElementById("bv").textContent = L.bounce < 15 ? "none" : (L.bounce < 55 ? "low" : "strong");
+
+  needsRender = true;
+  touch();
+}
+
+/* ---------- the plan pad ---------- */
+var pad = document.getElementById("pad"), puck = document.getElementById("puck");
+function setPuckFromEvent(e){
+  var r = pad.getBoundingClientRect();
+  var nx = ((e.clientX - r.left)/r.width)*2 - 1;
+  var nz = ((e.clientY - r.top)/r.height)*2 - 1;
+  var len = Math.sqrt(nx*nx + nz*nz);
+  if(len > 1){ nx /= len; nz /= len; }
+  L.nx = nx; L.nz = nz;
+  puck.style.left = ((nx+1)/2*100) + "%";
+  puck.style.top  = ((nz+1)/2*100) + "%";
+  applyLight();
+}
+var padding = false;
+pad.addEventListener("pointerdown", function(e){
+  padding = true; pad.setPointerCapture(e.pointerId); setPuckFromEvent(e);
+});
+pad.addEventListener("pointermove", function(e){ if(padding) setPuckFromEvent(e); });
+pad.addEventListener("pointerup", function(e){
+  padding = false;
+  try{ pad.releasePointerCapture(e.pointerId); }catch(err){}
+});
+pad.addEventListener("keydown", function(e){
+  var step = 0.08, moved = true;
+  if(e.key === "ArrowLeft") L.nx -= step;
+  else if(e.key === "ArrowRight") L.nx += step;
+  else if(e.key === "ArrowUp") L.nz -= step;
+  else if(e.key === "ArrowDown") L.nz += step;
+  else moved = false;
+  if(moved){
+    e.preventDefault();
+    var len = Math.sqrt(L.nx*L.nx + L.nz*L.nz);
+    if(len > 1){ L.nx /= len; L.nz /= len; }
+    puck.style.left = ((L.nx+1)/2*100) + "%";
+    puck.style.top  = ((L.nz+1)/2*100) + "%";
+    applyLight();
+  }
+});
+
+["warm","inten","soft","bounce"].forEach(function(k){
+  document.getElementById(k === "warm" ? "warm" : k).addEventListener("input", function(e){
+    L[k] = +e.target.value;
+    applyLight();
+  });
+});
+
+/* ============================================================
+   6. PRINT
+   ============================================================ */
+
+document.getElementById("print").addEventListener("click", function(){
+  var wasSelected = selected;
+  select(null);                         // the footprint ring is a tool, not part of the picture
+  renderer.render(scene, camera);
+
+  var w = renderer.domElement.width, h = renderer.domElement.height;
+  var target = 2600;
+  var mult = Math.max(1, Math.min(3, target / Math.max(w, h)));
+  var pw = Math.round(w*mult), ph = Math.round(h*mult);
+
+  var url = null;
+  try{
+    var oldPR = renderer.getPixelRatio();
+    renderer.setPixelRatio(oldPR * mult);
+    renderer.setSize(stage.clientWidth, stage.clientHeight, false);
+    renderer.render(scene, camera);
+    url = composite(renderer.domElement);
+    renderer.setPixelRatio(oldPR);
+    resize();
+    renderer.render(scene, camera);
+  }catch(err){
+    resize();
+    renderer.render(scene, camera);
+    url = composite(renderer.domElement);
+  }
+
+  if(wasSelected) select(wasSelected);
+  openPrintWindow(url);
+});
+
+function composite(glCanvas){
+  // crop the capture to the proportions of an 11.5 x 16 sheet
+  var A = glCanvas.width > glCanvas.height ? 16/11.5 : 11.5/16;
+  var sw = glCanvas.width, sh = glCanvas.height, sxo = 0, syo = 0;
+  if(sw/sh > A){ sw = Math.round(sh*A); sxo = Math.round((glCanvas.width - sw)/2); }
+  else { sh = Math.round(sw/A); syo = Math.round((glCanvas.height - sh)/2); }
+  var c = document.createElement("canvas");
+  c.width = sw; c.height = sh;
+  var x = c.getContext("2d");
+  if(bwMode && "filter" in x) x.filter = "grayscale(100%)";
+  var B = BACKDROPS[backdrop] || BACKDROPS.paper;
+  var g = x.createRadialGradient(c.width*0.5, c.height*0.08, 0, c.width*0.5, c.height*0.08, c.height*1.15);
+  g.addColorStop(0, B.print[0]); g.addColorStop(0.55, B.print[1]); g.addColorStop(1, B.print[2]);
+  x.fillStyle = g; x.fillRect(0,0,c.width,c.height);
+  x.drawImage(glCanvas, sxo, syo, sw, sh, 0, 0, sw, sh);
+  return c.toDataURL("image/png");
+}
+
+function openPrintWindow(dataURL){
+  var title = document.getElementById("title").value.trim() || "Untitled arrangement";
+  var names = props.map(function(p){ return p.userData.def.name; });
+  var counts = {};
+  names.forEach(function(n){ counts[n] = (counts[n]||0)+1; });
+  var listing = Object.keys(counts).map(function(n){
+    return counts[n] > 1 ? n.toLowerCase() + " (" + counts[n] + ")" : n.toLowerCase();
+  }).join(", ") || "no objects";
+  var date = new Date().toLocaleDateString(undefined, { year:"numeric", month:"long", day:"numeric" });
+
+  var w = window.open("", "_blank");
+  if(!w){ alert("Your browser blocked the print window. Allow pop-ups for this page and press Print again."); return; }
+  w.document.write(
+    '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escapeHTML(title) + '</title>' +
+    '<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=Spectral:ital,wght@0,400;1,400&display=swap" rel="stylesheet">' +
+    '<style>' +
+    '@page{margin:10mm}' +
+    'html,body{margin:0;height:100%;background:#fff;color:#22252A;font-family:Archivo,system-ui,sans-serif}' +
+    '.sheet{height:100vh;display:flex;flex-direction:column;gap:4mm;box-sizing:border-box;padding:2mm}' +
+    'img{flex:1 1 0;min-height:0;width:100%;object-fit:contain;display:block}' +
+    '.cap{flex:0 0 auto;border-top:1px solid #C9C9C0;padding-top:3mm;display:flex;justify-content:space-between;gap:16px;align-items:baseline;page-break-inside:avoid}' +
+    '.t{font-family:Spectral,Georgia,serif;font-style:italic;font-size:15pt}' +
+    '.m{font-size:7.5pt;letter-spacing:.13em;text-transform:uppercase;color:#6E7580;text-align:right;line-height:1.7}' +
+    '.objs{font-size:8.5pt;color:#6E7580;margin-top:2mm}' +
+    '@media print{.no{display:none}html,body{overflow:hidden}}' +
+    '.no{position:fixed;top:12px;right:12px;background:#22252A;color:#fff;border:0;border-radius:2px;padding:9px 16px;font:600 10px/1 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}' +
+    '</style></head><body>' +
+    '<button class="no" onclick="window.print()">Send to printer</button>' +
+    '<div class="sheet"><img src="' + dataURL + '" alt="' + escapeHTML(title) + '">' +
+    '<div class="cap"><div><div class="t">' + escapeHTML(title) + '</div>' +
+    '<div class="objs">' + escapeHTML(listing) + '</div></div>' +
+    '<div class="m">Surro: Still Life Studio<br>' + date + '</div></div></div>' +
+    '<script>var i=document.images[0];function go(){var st=document.createElement("style");st.textContent="@page{size:"+(i.naturalWidth>i.naturalHeight?"11in 8.5in":"8.5in 11in")+";margin:10mm}";document.head.appendChild(st);setTimeout(function(){window.print()},350)}i.complete?go():i.onload=go<\/script>' +
+    '</body></html>'
+  );
+  w.document.close();
+}
+
+function escapeHTML(s){
+  return String(s).replace(/[&<>"]/g, function(c){
+    return ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c];
+  });
+}
+
+/* ============================================================
+   6b. SAVING
+   One shape of data throughout. window.storage when it exists,
+   the browser's own storage otherwise, and a .json file when a
+   student needs the work to travel between machines.
+   ============================================================ */
+
+var Store = (function(){
+  var W = (typeof window !== "undefined" && window.storage) ? window.storage : null;
+  return {
+    get: function(k){
+      if(W) return W.get(k).then(function(r){ return r ? r.value : null; }).catch(function(){ return null; });
+      try{ return Promise.resolve(localStorage.getItem(k)); }catch(e){ return Promise.resolve(null); }
+    },
+    set: function(k, v){
+      if(W) return W.set(k, v).catch(function(){ return null; });
+      try{ localStorage.setItem(k, v); }catch(e){}
+      return Promise.resolve();
+    }
+  };
+})();
+
+var K_CURRENT = "sls:current", K_PLATES = "sls:plates";
+var booted = false, plates = [], saveTimer = null;
+
+function serialize(){
+  return {
+    version: 1,
+    backdrop: backdrop,
+    title: document.getElementById("title").value.trim(),
+    saved: new Date().toISOString(),
+    camera: { az:+orbit.az.toFixed(4), el:+orbit.el.toFixed(4), dist:+orbit.dist.toFixed(4),
+              tx:+orbit.target.x.toFixed(4), ty:+orbit.target.y.toFixed(4), tz:+orbit.target.z.toFixed(4) },
+    light:  { nx:+L.nx.toFixed(4), nz:+L.nz.toFixed(4), warm:L.warm, inten:L.inten, soft:L.soft, bounce:L.bounce },
+    env:    { on: ENV.visible, s: ENV.pct },
+    objects: props.map(function(p){
+      var rec = { asset:p.userData.def.id,
+               x:+p.position.x.toFixed(4), z:+p.position.z.toFixed(4),
+               y:+p.position.y.toFixed(4),
+               rx:+p.rotation.x.toFixed(4), ry:+p.rotation.y.toFixed(4),
+               rz:+p.rotation.z.toFixed(4), s:+p.scale.x.toFixed(3) };
+      if(p.userData.locked) rec.lk = 1;
+      return rec;
+    })
+  };
+}
+
+function deserialize(d){
+  if(!d || !Array.isArray(d.objects)) return false;
+  props.slice().forEach(removeProp);
+  placeIndex = 0;
+  document.getElementById("title").value = d.title || "";
+  d.objects.forEach(function(o){
+    var def = null;
+    for(var i=0;i<LIBRARY.length;i++){ if(LIBRARY[i].id === o.asset){ def = LIBRARY[i]; break; } }
+    if(!def) return;                          // a scan that has since left the collection
+    var g = buildMesh(def);
+    g.position.set(o.x||0, o.y||0, o.z||0);
+    g.rotation.set(o.rx||0, o.ry||0, o.rz||0);
+    var s = o.s || 1; g.scale.set(s, s, s);
+    if(o.lk) g.userData.locked = true;
+    scene.add(g); props.push(g); placeIndex++;
+  });
+  if(d.light){ ["nx","nz","warm","inten","soft","bounce"].forEach(function(k){
+    if(typeof d.light[k] === "number") L[k] = d.light[k];
+  }); syncLightUI(); }
+  if(d.camera && typeof d.camera.az === "number"){
+    orbit.az = d.camera.az; orbit.el = d.camera.el; orbit.dist = d.camera.dist;
+    if(typeof d.camera.tx === "number") orbit.target.set(d.camera.tx, d.camera.ty, d.camera.tz);
+    placeCamera();
+    syncZoomUI();
+  }
+  if(d.env){
+    ENV.pct = (typeof d.env.s === "number") ? Math.max(150, Math.min(900, d.env.s)) : ENV.pct;
+    if(d.env.on){ loadEnv(function(){ ENV.visible = true; applyEnv(); }); }
+    else { ENV.visible = false; applyEnv(); }
+  }
+  applyBackdrop(d.backdrop || "paper");
+  select(null);
+  document.getElementById("hint").style.display = props.length ? "none" : "";
+  needsRender = true;
+  return true;
+}
+
+function syncLightUI(){
+  var p = document.getElementById("puck");
+  p.style.left = ((L.nx+1)/2*100) + "%";
+  p.style.top  = ((L.nz+1)/2*100) + "%";
+  ["warm","inten","soft","bounce"].forEach(function(k){ document.getElementById(k).value = L[k]; });
+  applyLight();
+}
+
+/* ---------- undo: object-state snapshots ---------- */
+var undoStack = [];
+
+function pushUndo(){
+  if(!booted) return;
+  var s = JSON.stringify(serialize().objects);
+  if(undoStack.length && undoStack[undoStack.length-1] === s) return;
+  undoStack.push(s);
+  if(undoStack.length > 50) undoStack.shift();
+}
+
+function restoreObjects(arr){
+  props.slice().forEach(removeProp);
+  placeIndex = 0;
+  arr.forEach(function(o){
+    var def = null;
+    for(var i=0;i<LIBRARY.length;i++){ if(LIBRARY[i].id === o.asset){ def = LIBRARY[i]; break; } }
+    if(!def) return;
+    var g = buildMesh(def);
+    g.position.set(o.x||0, o.y||0, o.z||0);
+    g.rotation.set(o.rx||0, o.ry||0, o.rz||0);
+    var s = o.s || 1; g.scale.set(s, s, s);
+    if(o.lk) g.userData.locked = true;
+    scene.add(g); props.push(g); placeIndex++;
+  });
+  select(null);
+  document.getElementById("hint").style.display = props.length ? "none" : "";
+  needsRender = true;
+  touch();
+}
+
+function doUndo(){
+  if(!undoStack.length) return;
+  restoreObjects(JSON.parse(undoStack.pop()));
+}
+document.getElementById("undoBtn").addEventListener("click", doUndo);
+
+function touch(){
+  if(!booted) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){ Store.set(K_CURRENT, JSON.stringify(serialize())); }, 500);
+}
+
+/* ---------- plates ---------- */
+function persistPlates(){ Store.set(K_PLATES, JSON.stringify(plates)); }
+
+function renderPlates(){
+  var el = document.getElementById("plates");
+  el.innerHTML = "";
+  if(!plates.length){
+    var e = document.createElement("p");
+    e.className = "empty";
+    e.textContent = "Nothing saved yet. Arrange something, then press Save this one to keep it.";
+    el.appendChild(e);
+    return;
+  }
+  plates.forEach(function(p, i){
+    var row = document.createElement("div"); row.className = "plate";
+
+    var open = document.createElement("button"); open.className = "plateopen";
+    var n = document.createElement("span"); n.className = "pn"; n.textContent = "Plate " + (i+1);
+    var t = document.createElement("span"); t.className = "pt"; t.textContent = p.title || "Untitled arrangement";
+    var dd = document.createElement("span"); dd.className = "pd";
+    dd.textContent = p.objects.length + " objects, " +
+      new Date(p.saved).toLocaleString(undefined, { month:"short", day:"numeric", hour:"numeric", minute:"2-digit" });
+    open.appendChild(n); open.appendChild(t); open.appendChild(dd);
+    open.addEventListener("click", function(){ pushUndo(); deserialize(p); touch(); });
+
+    var x = document.createElement("button"); x.className = "platex"; x.textContent = "×";
+    x.setAttribute("aria-label", "Remove plate " + (i+1));
+    x.addEventListener("click", function(){ plates.splice(i,1); persistPlates(); renderPlates(); });
+
+    row.appendChild(open); row.appendChild(x);
+    el.appendChild(row);
+  });
+}
+
+document.getElementById("savePlate").addEventListener("click", function(){
+  plates.push(serialize());
+  if(plates.length > 50) plates.shift();
+  persistPlates(); renderPlates();
+});
+
+document.getElementById("clearTable").addEventListener("click", function(){
+  if(!props.length) return;
+  if(!confirm("Remove everything from the table?")) return;
+  pushUndo();
+  props.slice().forEach(removeProp);
+});
+
+document.getElementById("envToggle").addEventListener("click", function(){
+  if(!ENV.visible){
+    loadEnv(function(){ ENV.visible = true; applyEnv(); });
+  } else {
+    ENV.visible = false; applyEnv();
+  }
+});
+document.getElementById("envScale").addEventListener("input", function(e){
+  ENV.pct = +e.target.value;
+  applyEnv();
+});
+
+document.getElementById("exportMeta").addEventListener("click", function(){
+  var out = {};
+  LIBRARY.forEach(function(d){
+    var m = getMeta(d.id);
+    out[d.id] = { name: d.name, by: m.by, desc: m.desc, yr: m.yr };
+  });
+  var blob = new Blob([JSON.stringify(out, null, 2)], { type:"application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "collection-credits.json";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 600);
+});
+
+document.getElementById("exportBtn").addEventListener("click", function(){
+  var d = serialize();
+  var name = (d.title || "arrangement").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "arrangement";
+  var blob = new Blob([JSON.stringify(d, null, 2)], { type:"application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name + ".json";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 600);
+});
+
+document.getElementById("importBtn").addEventListener("click", function(){
+  document.getElementById("fileIn").click();
+});
+document.getElementById("fileIn").addEventListener("change", function(e){
+  var f = e.target.files[0];
+  e.target.value = "";
+  if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    var ok = false;
+    var snap = JSON.stringify(serialize().objects);
+    try{ ok = deserialize(JSON.parse(r.result)); }catch(err){ ok = false; }
+    if(ok){ undoStack.push(snap); if(undoStack.length > 50) undoStack.shift(); touch(); }
+    else alert("That file is not an arrangement this can open. Look for a .json saved by Export file.");
+  };
+  r.readAsText(f);
+});
+
+document.getElementById("title").addEventListener("input", touch);
+
+/* ============================================================
+   7. LOOP
+   ============================================================ */
+
+function tick(){
+  requestAnimationFrame(tick);
+  if(needsRender){ renderer.render(scene, camera); needsRender = false; }
+}
+
+resize();
+placeCamera();
+applyLight();
+applyBackdrop("paper");
+syncZoomUI();
+renderPlates();
+
+/* ---------- phone notice: suggest a bigger screen, never block ---------- */
+(function(){
+  var el = document.getElementById("phoneNotice");
+  var isPhone = window.matchMedia("(pointer:coarse)").matches &&
+                Math.min(screen.width, screen.height) < 500;
+  var dismissed = false;
+  try{ dismissed = sessionStorage.getItem("sls:phoneOk") === "1"; }catch(e){}
+  if(!isPhone || dismissed) return;
+  el.style.display = "flex";
+  document.getElementById("phoneAnyway").addEventListener("click", function(){
+    el.style.display = "none";
+    try{ sessionStorage.setItem("sls:phoneOk", "1"); }catch(e){}
+    needsRender = true;
+  });
+  document.getElementById("phoneCopy").addEventListener("click", function(){
+    var url = location.href.split("#")[0];
+    var btn = this;
+    function ok(){ btn.textContent = "Link copied"; setTimeout(function(){ btn.textContent = "Copy link"; }, 1800); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(ok, function(){ window.prompt("Copy this link:", url); });
+    } else {
+      window.prompt("Copy this link:", url);
+    }
+  });
+})();
+
+Store.get(META_KEY).then(function(v){
+  if(v){ try{ itemMeta = JSON.parse(v) || {}; }catch(e){ itemMeta = {}; } }
+  LIBRARY.forEach(function(d){ if(d._renderMeta) d._renderMeta(); });
+});
+
+Store.get(K_PLATES).then(function(v){
+  if(v){ try{ plates = JSON.parse(v) || []; }catch(e){ plates = []; } }
+  renderPlates();
+});
+
+Store.get(K_CURRENT).then(function(v){
+  var restored = false;
+  if(v){ try{ restored = deserialize(JSON.parse(v)); }catch(e){ restored = false; } }
+  if(!restored){
+    addProp(LIBRARY[0]);
+    addProp(LIBRARY[1]);
+    addProp(LIBRARY[2]);
+    select(null);
+  }
+  document.getElementById("hint").style.display = props.length ? "none" : "";
+  booted = true;
+  needsRender = true;
+});
+
+tick();
+
+})();
+</script>
+</body>
+</html>
